@@ -1,0 +1,3771 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTIM Lab — Simulatore Generale Impianti & Quadri (230V / 24V)</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b111c;
+      --panel: #151f30;
+      --panel-2: #0f1726;
+      --panel-soft: rgba(15, 23, 42, 0.55);
+      --summary-bg: #1b283d;
+      --btn-bg: #223149;
+      --btn-hover: #2c3f5e;
+      --border: #2a3950;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-ink: #052236;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --board-wrap-bg: #0d131f;
+      --board-bg: #ede5d6;
+      --board-border: #64748b;
+      --board-inset: #d6cbb8;
+      --board-dots: rgba(100, 92, 78, 0.32);
+      --board-grad-top: rgba(255, 255, 255, 0.38);
+      --board-grad-bot: rgba(186, 173, 150, 0.22);
+      --hint-card-bg: rgba(255, 252, 245, 0.95);
+      --hint-card-text: #1e293b;
+      --selected-box-bg: #132238;
+      --selected-box-border: #3b82f6;
+      --panel-active-bg: #1e3a5f;
+      --panel-active-text: #bae6fd;
+      --danger-border: #7f1d1d;
+      --danger-text: #fca5a5;
+      --danger-hover: #450a0a;
+      --badge-ok: #4ade80;
+      --badge-err: #f87171;
+      --badge-warn: #fbbf24;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f1ea;
+      --panel: #fbfaf7;
+      --panel-2: #f1ede4;
+      --panel-soft: rgba(241, 237, 228, 0.75);
+      --summary-bg: #e7e1d4;
+      --btn-bg: #e6e0d2;
+      --btn-hover: #dad2c1;
+      --border: #d4cdc0;
+      --text: #1e293b;
+      --muted: #576374;
+      --accent: #0284c7;
+      --accent-ink: #ffffff;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --board-wrap-bg: #e8e3d8;
+      --board-bg: #f7f4ed;
+      --board-border: #94a3b8;
+      --board-inset: #e2dbd0;
+      --board-dots: rgba(120, 113, 108, 0.22);
+      --board-grad-top: rgba(255, 255, 255, 0.55);
+      --board-grad-bot: rgba(214, 207, 194, 0.28);
+      --hint-card-bg: rgba(251, 250, 247, 0.96);
+      --hint-card-text: #1e293b;
+      --selected-box-bg: #e0f2fe;
+      --selected-box-border: #0284c7;
+      --panel-active-bg: #e0f2fe;
+      --panel-active-text: #0369a1;
+      --danger-border: #fca5a5;
+      --danger-text: #b91c1c;
+      --danger-hover: #fee2e2;
+      --badge-ok: #15803d;
+      --badge-err: #b91c1c;
+      --badge-warn: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.28));
+    }
+    .brand h1 { font-size: 14px; font-weight: 700; }
+    .brand span { font-size: 11px; color: var(--muted); }
+
+    .student-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .student-meta input, .board-tools select, .search-input {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .student-meta input { width: 120px; }
+    .search-input { width: 100%; }
+    .search-input:focus, select:focus, input:focus { outline: none; border-color: var(--accent); }
+
+    .actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); background: var(--btn-hover); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.active-sim { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    button.panel-active { background: var(--panel-active-bg); border-color: var(--accent); color: var(--panel-active-text); }
+    button.danger { border-color: var(--danger-border); color: var(--danger-text); }
+    button.danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr 315px;
+      min-height: 0;
+    }
+    .workspace.hide-left { grid-template-columns: 0px 1fr 315px; }
+    .workspace.hide-right { grid-template-columns: 260px 1fr 0px; }
+    .workspace.hide-left.hide-right { grid-template-columns: 0px 1fr 0px; }
+
+    .library {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .workspace.hide-left .library {
+      padding: 0;
+      border: none;
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .selected-box {
+      background: var(--selected-box-bg);
+      border: 1px solid var(--selected-box-border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .selected-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    details.cat-group {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    details.cat-group > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--summary-bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.cat-group > summary::-webkit-details-marker { display: none; }
+    details.cat-group > summary::after { content: "▾"; font-size: 10px; color: var(--muted); }
+    details.cat-group:not([open]) > summary::after { content: "▸"; }
+
+    .cat-items { padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+
+    .catalog-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .catalog-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .catalog-name { font-size: 11.5px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .catalog-add { padding: 3px 7px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+
+    .board-wrap {
+      position: relative;
+      background: var(--board-wrap-bg);
+      overflow: auto;
+      padding: 20px;
+    }
+
+    .floating-color-bar {
+      position: sticky;
+      top: 0;
+      z-index: 22;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      width: fit-content;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .workspace.hide-right .floating-color-bar { display: flex; }
+
+    .fault-banner {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.96), rgba(153, 27, 27, 0.94));
+      border: 1.5px solid #f87171;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.35);
+      animation: bannerPulse 1.2s infinite alternate;
+    }
+    .fault-banner.visible { display: flex; }
+    .fault-banner.info-mode {
+      background: linear-gradient(90deg, rgba(12, 74, 110, 0.96), rgba(3, 105, 161, 0.94));
+      border-color: #38bdf8;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.28);
+      animation: none;
+    }
+    .fault-banner-title { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .fault-banner-detail { font-size: 12px; color: #f8fafc; line-height: 1.45; }
+    .fault-banner-close { background: rgba(0,0,0,0.28); border-color: rgba(255,255,255,0.35); color: #fff; }
+
+    @keyframes bannerPulse {
+      from { box-shadow: 0 0 10px rgba(239, 68, 68, 0.35); }
+      to { box-shadow: 0 0 22px rgba(249, 115, 22, 0.75); }
+    }
+
+    .board {
+      position: relative;
+      width: 1320px;
+      height: 920px;
+      margin: 0 auto;
+      border-radius: 10px;
+      border: 4px solid var(--board-border);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35), inset 0 0 0 2px var(--board-inset);
+      overflow: hidden;
+      background-color: var(--board-bg);
+      background-image:
+        radial-gradient(circle, var(--board-dots) 1.5px, transparent 1.8px),
+        linear-gradient(to bottom, var(--board-grad-top), var(--board-grad-bot));
+      background-size: 20px 20px, 100% 100%;
+      background-position: 10px 10px, 0 0;
+    }
+
+    .empty-board-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+      padding: 24px;
+    }
+    .empty-board-card {
+      background: var(--hint-card-bg);
+      border: 1.5px dashed #78716c;
+      border-radius: 10px;
+      padding: 16px 22px;
+      text-align: center;
+      max-width: 520px;
+      color: var(--hint-card-text);
+      font-size: 12.5px;
+      line-height: 1.55;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .empty-board-card b { color: #0284c7; }
+
+    svg.wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .wire-hit { pointer-events: stroke; cursor: pointer; stroke-width: 15; stroke: transparent; }
+
+    .wire-live-flow {
+      stroke-dasharray: 9 9;
+      animation: flowDash 0.85s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -18; }
+    }
+
+    .wire-burning { animation: wireBurn 0.35s infinite alternate; }
+    @keyframes wireBurn {
+      0% { stroke: #ef4444; stroke-width: 5.5; filter: drop-shadow(0 0 6px #ef4444); }
+      50% { stroke: #f97316; stroke-width: 7; filter: drop-shadow(0 0 12px #facc15); }
+      100% { stroke: #dc2626; stroke-width: 6; filter: drop-shadow(0 0 14px #ef4444); }
+    }
+
+    .waypoint-handle {
+      pointer-events: all;
+      cursor: move;
+      fill: #0284c7;
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+    .waypoint-handle:hover { r: 7.5; fill: #f59e0b; }
+
+    .endpoint-handle {
+      pointer-events: all;
+      cursor: grab;
+      fill: #f97316;
+      stroke: #0f172a;
+      stroke-width: 2;
+    }
+    .endpoint-handle:hover { r: 8.5; fill: #fde047; }
+    .endpoint-handle:active { cursor: grabbing; }
+
+    .comp-unit {
+      position: absolute;
+      z-index: 3;
+      user-select: none;
+      transform-origin: top left;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.28));
+    }
+    .comp-unit.din-mounted {
+      transform-origin: center center;
+    }
+    .comp-unit.structural-unit {
+      z-index: 1;
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.18));
+    }
+    .comp-unit.selected {
+      z-index: 5;
+      filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.85)) drop-shadow(0 8px 14px rgba(15, 23, 42, 0.35));
+    }
+    .comp-unit.structural-unit.selected {
+      z-index: 2;
+      filter: drop-shadow(0 0 7px rgba(2, 132, 199, 0.9));
+    }
+    .comp-unit.tripped { filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.9)); }
+
+    .rotor-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinRotor 0.55s linear infinite;
+    }
+    @keyframes spinRotor {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .lamp-glow {
+      animation: lampPulse 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes lampPulse {
+      from { opacity: 0.75; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.65)); }
+      to { opacity: 1; filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95)); }
+    }
+
+    .struct-edge-handle {
+      position: absolute;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.12s ease, background 0.12s ease, transform 0.12s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .struct-edge-handle.left,
+    .struct-edge-handle.right {
+      top: 50%;
+      width: 14px;
+      height: 26px;
+      margin-top: -13px;
+      cursor: ew-resize;
+    }
+    .struct-edge-handle.left { left: -7px; }
+    .struct-edge-handle.right { right: -7px; }
+
+    .struct-edge-handle.top,
+    .struct-edge-handle.bottom {
+      left: 50%;
+      width: 26px;
+      height: 12px;
+      margin-left: -13px;
+      cursor: ns-resize;
+    }
+    .struct-edge-handle.top { top: -6px; }
+    .struct-edge-handle.bottom { bottom: -6px; }
+
+    .comp-unit.structural-unit.is-vertical .struct-edge-handle.left,
+    .comp-unit.structural-unit.is-vertical .struct-edge-handle.right {
+      cursor: ns-resize;
+    }
+    .comp-unit.structural-unit.is-vertical .struct-edge-handle.top,
+    .comp-unit.structural-unit.is-vertical .struct-edge-handle.bottom {
+      cursor: ew-resize;
+    }
+
+    .comp-unit.structural-unit:hover .struct-edge-handle,
+    .comp-unit.structural-unit.selected .struct-edge-handle {
+      opacity: 1;
+    }
+    .struct-edge-handle:hover {
+      background: #f59e0b;
+      transform: scale(1.1);
+    }
+
+    .struct-rotate-handle {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .comp-unit.structural-unit:hover .struct-rotate-handle,
+    .comp-unit.structural-unit.selected .struct-rotate-handle {
+      opacity: 1;
+    }
+    .struct-rotate-handle:hover {
+      background: #0284c7;
+      transform: scale(1.15);
+    }
+
+    .comp-tag-badge {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .drag-zone { position: absolute; inset: 0; cursor: grab; }
+    .drag-zone:active { cursor: grabbing; }
+
+    .term-hit {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid transparent;
+      cursor: crosshair;
+      z-index: 4;
+      transition: 0.1s ease;
+    }
+    .term-hit:hover, .term-hit.reattach-target {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.35);
+      transform: scale(1.24);
+    }
+    .term-hit.selected { border-color: #ffffff; background: rgba(245, 158, 11, 0.65); transform: scale(1.22); }
+    .term-hit.live-phase { box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.9); }
+    .term-hit.live-neutral { box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.9); }
+    .term-hit.live-pe { box-shadow: 0 0 0 2.5px rgba(22, 163, 74, 0.9); }
+    .term-hit.live-24v { box-shadow: 0 0 0 2.5px rgba(14, 165, 233, 0.95); }
+
+    .face-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 4px;
+      z-index: 4;
+      letter-spacing: 0.3px;
+    }
+    .face-btn.on { background: #16a34a; border-color: #86efac; color: #fff; }
+    .face-btn.off { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    .face-btn.test { background: #d97706; border-color: #fde68a; color: #fff; }
+    .face-btn.alt { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+
+    .hover-tooltip {
+      position: fixed;
+      z-index: 999;
+      max-width: 260px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      display: none;
+    }
+    .hover-tooltip.visible { display: block; }
+    .hover-tooltip-type {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .hover-tooltip-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .hover-tooltip-desc { font-size: 11px; color: var(--muted); line-height: 1.38; }
+
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+    .workspace.hide-right aside {
+      padding: 0;
+      border: none;
+      overflow: hidden;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .board-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      font-size: 11px;
+    }
+    .board-tools label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 0;
+    }
+    .board-tools select {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      text-overflow: ellipsis;
+    }
+
+    .color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; justify-items: center; }
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(100, 116, 139, 0.45);
+      cursor: pointer;
+    }
+    .color-swatch.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 4px var(--accent); transform: scale(1.1); }
+
+    .wire-edit-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wire-edit-box.visible { display: flex; }
+
+    .status-line { font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
+    .badge-ok { color: var(--badge-ok); font-weight: 700; }
+    .badge-err { color: var(--badge-err); font-weight: 700; }
+    .badge-warn { color: var(--badge-warn); font-weight: 700; }
+
+    .fix-steps {
+      margin-top: 6px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: inherit;
+    }
+    ul.check-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.38; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="8" y="8" width="10" height="8" rx="2" fill="#f59e0b"/>
+        <rect x="22" y="8" width="10" height="8" rx="2" fill="#3b82f6"/>
+        <path d="M21 18L15 27H20.5L19 33L26 23.5H20.5L21 18Z" fill="#38bdf8"/>
+      </svg>
+      <div>
+        <h1>TTIM Lab — Simulatore Generale Impianti &amp; Quadri</h1>
+        <span>Potenza/Comando 230V • Segnalazione 24V • Barra distribuzione L/N/PE • Canaline</span>
+      </div>
+    </div>
+
+    <div class="student-meta">
+      <input id="studentName" type="text" placeholder="Cognome Nome" />
+      <input id="studentClass" type="text" placeholder="Classe (es. 3A)" />
+    </div>
+
+    <div class="actions">
+      <button id="toggleThemeBtn" title="Cambia tra tema scuro e tema chiaro">☀️ Chiaro</button>
+      <button id="toggleLeftBtn" class="panel-active" title="Mostra o nascondi libreria a sinistra">◧ Libreria</button>
+      <button id="toggleRightBtn" class="panel-active" title="Mostra o nascondi pannello destro">◨ Pannello</button>
+      <button id="undoBtn" disabled title="Annulla ultima azione (Ctrl+Z)">↶ Indietro</button>
+      <button id="redoBtn" disabled title="Ripeti azione annullata (Ctrl+Y)">↷ Avanti</button>
+      <button id="toggleSimBtn" class="primary">▶ Dai Tensione 230V</button>
+      <button id="verifyBtn">✔ Verifica</button>
+      <button id="saveJsonBtn">💾 Salva</button>
+      <button id="loadJsonBtn">📂 Carica</button>
+      <button id="resetBoardBtn" class="danger">↺ Reset</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden />
+    </div>
+  </header>
+
+  <div id="workspace" class="workspace">
+    <section class="library">
+      <div>
+        <div class="section-title">Elemento Selezionato</div>
+        <div class="selected-box">
+          <div id="selectedLabel" class="catalog-name">Nessun elemento selezionato</div>
+          <div class="selected-btns">
+            <button id="rotateBtn" disabled>↻ Ruota 90° (R)</button>
+            <button id="renameBtn" disabled>✎ Rinomina</button>
+            <button id="deleteCompBtn" class="danger" style="grid-column: span 2;" disabled>✕ Rimuovi dal pannello</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Cerca nella Libreria</div>
+        <input id="catalogSearch" class="search-input" type="text" placeholder="Cerca (es. 24V, alimentatore, colonnina, morsettiera)..." />
+      </div>
+
+      <div id="catalogGroups" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+
+    <main class="board-wrap">
+      <div id="floatingColorBar" class="floating-color-bar">
+        <span style="font-size:11px; font-weight:700; color:var(--muted);">Colore cavo:</span>
+        <div id="miniColorPalette" style="display:flex; gap:6px;"></div>
+        <button id="miniRotateBtn" style="padding:3px 7px; font-size:11px;">↻ Ruota (R)</button>
+        <button id="miniDeleteBtn" class="danger" style="padding:3px 7px; font-size:11px;">✕ Elimina</button>
+      </div>
+
+      <div id="faultBanner" class="fault-banner">
+        <div>
+          <div id="faultBannerTitle" class="fault-banner-title">🔥 GUASTO ELETTRICO RILEVATO</div>
+          <div id="faultBannerDetail" class="fault-banner-detail"></div>
+        </div>
+        <button id="closeFaultBannerBtn" class="fault-banner-close">✕ Chiudi</button>
+      </div>
+
+      <div id="board" class="board">
+        <div id="emptyBoardHint" class="empty-board-hint">
+          <div class="empty-board-card">
+            Inizia predisponendo <b>Guide DIN</b> e <b>Canaline</b>, oppure clicca <b>+ Layout Base Canaline &amp; DIN</b> a destra.<br>
+            Ricorda: la <b>Colonnina 3 Colori</b> lavora a <b>24V</b> tramite l'<b>Alimentatore 230V→24V</b>.
+          </div>
+        </div>
+        <svg id="wiresSvg" class="wires"></svg>
+      </div>
+    </main>
+
+    <aside>
+      <div class="card">
+        <div class="section-title">Layout Quadro &amp; Dimensioni</div>
+        <div class="board-tools">
+          <label>
+            Dimensione Quadro
+            <select id="boardSizeSelect">
+              <option value="1320x920" selected>Standard (1320×920)</option>
+              <option value="1600x1080">Grande (1600×1080)</option>
+              <option value="1960x1260">XL (1960×1260)</option>
+            </select>
+          </label>
+          <label>
+            Scala Elementi
+            <select id="compScaleSelect">
+              <option value="0.75">75% (Compatti)</option>
+              <option value="0.85">85%</option>
+              <option value="1" selected>100% (Standard)</option>
+              <option value="1.15">115%</option>
+            </select>
+          </label>
+        </div>
+        <button id="addStarterLayoutBtn" style="width:100%; margin-top:8px;">📐 + Layout Base Canaline &amp; DIN</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Palette Conduttori</div>
+        <div class="color-grid" id="colorPalette"></div>
+        <p class="hint" style="margin-top:8px;">
+          • Clicca il 1° morsetto, passa <b>dentro una canalina</b> (clicca per fissare l'angolo) e chiudi sul 2° morsetto.<br>
+          • Regola reale: <b>max 2 fili per morsetto</b>. Colonnina 3 colori alimentata a <b>24V</b>.
+        </p>
+
+        <div id="wireEditBox" class="wire-edit-box">
+          <div id="wireEndpointsLabel" class="status-line" style="margin-bottom:2px;"></div>
+          <div style="display:flex; gap:6px;">
+            <button id="applyColorToWireBtn" style="flex:1;">🎨 Applica Colore</button>
+            <button id="deleteWireBtn" class="danger">🗑 Elimina</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Stato &amp; Diagnostica Guidata</div>
+        <div id="liveStatus" class="status-line">Impianto non alimentato.</div>
+        <div id="faultBox" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Verifica &amp; Ragionamento</div>
+        <div id="verifySummary" class="status-line">Premi "Verifica" per controllare i collegamenti e la logica.</div>
+        <ul id="verifyList" class="check-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div id="hoverTooltip" class="hover-tooltip">
+    <div id="tooltipType" class="hover-tooltip-type"></div>
+    <div id="tooltipTitle" class="hover-tooltip-title"></div>
+    <div id="tooltipDesc" class="hover-tooltip-desc"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ttim_lab_general_v14";
+    const THEME_KEY = "ttim_lab_theme_v1";
+
+    const WIRE_COLORS = [
+      { label: "Marrone (Fase L / Potenza)", hex: "#92400e" },
+      { label: "Blu (Neutro N)", hex: "#1d4ed8" },
+      { label: "Giallo-Verde (Terra PE)", hex: "#65a30d" },
+      { label: "Rosso (Comando / 24V+)", hex: "#dc2626" },
+      { label: "Arancione (Autoritenuta)", hex: "#ea580c" },
+      { label: "Viola (Ritorno Motore)", hex: "#7e22ce" },
+      { label: "Nero (24V- / Ritorno)", hex: "#111827" },
+      { label: "Bianco/Chiaro", hex: "#f8fafc" },
+      { label: "Giallo", hex: "#ca8a04" },
+      { label: "Grigio", hex: "#475569" }
+    ];
+
+    const CATALOG_CATEGORIES = [
+      { id: "layout", label: "Canaline & Guide DIN", open: true },
+      { id: "protezioni", label: "Alimentazione, 24V, Protezioni & Morsettiere", open: true },
+      { id: "comandi", label: "Comandi, Teleruttori & Relè", open: true },
+      { id: "utenze", label: "Motori, Luci, Spie 24V & Prese", open: true }
+    ];
+
+    const COMPONENT_REGISTRY = {
+      duct_long: {
+        type: "duct_long",
+        category: "layout",
+        structural: true,
+        isDuct: true,
+        resizable: true,
+        widening: true,
+        hideBadge: true,
+        shortLabel: "Canalina Lunga",
+        kindLabel: "Canalina Portacavi Forata",
+        name: "Canalina Cablaggio (Allungabile e Allargabile)",
+        desc: "Bordi alle estremità: allunga/accorcia. Bordi sui lati lunghi: allarga/restringi (sia orizzontale che verticale).",
+        width: 380,
+        height: 40,
+        terminals: [],
+        renderSvg: (inst) => {
+          const w = inst.customWidth || 380;
+          const h = inst.customHeight || 40;
+          return `
+            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+              <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
+              <line x1="6" y1="6" x2="${w - 6}" y2="6" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
+              <line x1="6" y1="${h - 6}" x2="${w - 6}" y2="${h - 6}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
+              <rect x="10" y="10" width="${Math.max(20, w - 20)}" height="${Math.max(12, h - 20)}" rx="2" fill="#e2e8f0" opacity="0.55"/>
+            </svg>
+          `;
+        }
+      },
+
+      duct_short: {
+        type: "duct_short",
+        category: "layout",
+        structural: true,
+        isDuct: true,
+        resizable: true,
+        widening: true,
+        hideBadge: true,
+        shortLabel: "Canalina Corta",
+        kindLabel: "Canalina Portacavi Forata",
+        name: "Canalina Corta (Allungabile e Allargabile)",
+        desc: "Bordi alle estremità: allunga/accorcia. Bordi sui lati lunghi: allarga/restringi (sia orizzontale che verticale).",
+        width: 200,
+        height: 40,
+        terminals: [],
+        renderSvg: (inst) => {
+          const w = inst.customWidth || 200;
+          const h = inst.customHeight || 40;
+          return `
+            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+              <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
+              <line x1="6" y1="6" x2="${w - 6}" y2="6" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
+              <line x1="6" y1="${h - 6}" x2="${w - 6}" y2="${h - 6}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
+              <rect x="10" y="10" width="${Math.max(20, w - 20)}" height="${Math.max(12, h - 20)}" rx="2" fill="#e2e8f0" opacity="0.55"/>
+            </svg>
+          `;
+        }
+      },
+
+      din_bar: {
+        type: "din_bar",
+        category: "layout",
+        structural: true,
+        isDin: true,
+        resizable: true,
+        hideBadge: true,
+        shortLabel: "Guida DIN",
+        kindLabel: "Profilato Metallico DIN 35mm",
+        name: "Guida DIN (Allungabile)",
+        desc: "Barra DIN su cui si agganciano i componenti modulari. Allungala dai bordi se ti serve più spazio per i pezzi.",
+        width: 440,
+        height: 36,
+        terminals: [],
+        renderSvg: (inst) => {
+          const w = inst.customWidth || 440;
+          const h = inst.customHeight || 36;
+          const mid = Math.round(w / 2);
+          const cy = Math.round(h / 2);
+          return `
+            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+              <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+              <rect x="6" y="7" width="${Math.max(20, w - 12)}" height="${Math.max(14, h - 14)}" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+              <circle cx="18" cy="${cy}" r="3" fill="#475569"/>
+              <circle cx="${mid}" cy="${cy}" r="3" fill="#475569"/>
+              <circle cx="${w - 18}" cy="${cy}" r="3" fill="#475569"/>
+            </svg>
+          `;
+        }
+      },
+
+      alim_230: {
+        type: "alim_230",
+        category: "protezioni",
+        requiresDin: true,
+        shortLabel: "Rete 230V",
+        kindLabel: "Sorgente di Alimentazione",
+        name: "Linea Rete 230V~",
+        desc: "Fornisce Fase (L), Neutro (N) e conduttore di Terra (PE) all'impianto. Va agganciata su Guida DIN.",
+        width: 150,
+        height: 170,
+        terminals: [
+          { port: "L", label: "Fase L", x: 35, y: 145 },
+          { port: "N", label: "Neutro N", x: 75, y: 145 },
+          { port: "PE", label: "Terra PE", x: 115, y: 145 }
+        ],
+        renderSvg: () => `
+          <svg width="150" height="170" viewBox="0 0 150 170">
+            <rect x="4" y="4" width="142" height="162" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="14" y="14" width="122" height="26" rx="5" fill="#0f172a"/>
+            <text x="75" y="31" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">RETE 230V~ 50Hz</text>
+            <text x="35" y="68" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="800">L</text>
+            <text x="75" y="68" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="800">N</text>
+            <text x="115" y="68" text-anchor="middle" fill="#a3e635" font-size="12" font-weight="800">PE</text>
+            <line x1="35" y1="76" x2="35" y2="128" stroke="#b45309" stroke-width="3"/>
+            <line x1="75" y1="76" x2="75" y2="128" stroke="#2563eb" stroke-width="3"/>
+            <line x1="115" y1="76" x2="115" y2="128" stroke="#84cc16" stroke-width="3" stroke-dasharray="5 3"/>
+            ${drawScrew(35, 145, "L", "top")}
+            ${drawScrew(75, 145, "N", "top")}
+            ${drawScrew(115, 145, "PE", "top")}
+          </svg>
+        `
+      },
+
+      psu_24v: {
+        type: "psu_24v",
+        category: "protezioni",
+        requiresDin: true,
+        shortLabel: "Alimentatore 24V",
+        kindLabel: "Trasformatore / Alimentatore 230V → 24V",
+        name: "Alimentatore Ausiliario 230V → 24V",
+        desc: "Riceve Fase (L) e Neutro (N) a 230V~ ed eroga uscita ausiliaria a 24V (+ / -) per segnalazione e spie a 24V.",
+        width: 168,
+        height: 175,
+        terminals: [
+          { port: "L_IN", label: "Ingresso 230V L", x: 34, y: 24 },
+          { port: "N_IN", label: "Ingresso 230V N", x: 74, y: 24 },
+          { port: "PE", label: "Terra PE", x: 118, y: 24 },
+          { port: "V24_POS", label: "Uscita 24V (+)", x: 54, y: 152 },
+          { port: "V24_NEG", label: "Uscita 24V (-)", x: 114, y: 152 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const active24 = ctx && ctx.active24vPsus && ctx.active24vPsus.has(inst.uid);
+          return `
+            <svg width="168" height="175" viewBox="0 0 168 175">
+              <rect x="4" y="4" width="160" height="167" rx="10" fill="#1e293b" stroke="${active24 ? "#38bdf8" : "#475569"}" stroke-width="2"/>
+              <rect x="14" y="50" width="140" height="74" rx="7" fill="#0f172a" stroke="${active24 ? "#38bdf8" : "#334155"}" stroke-width="1.5"/>
+              <text x="84" y="68" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="800">ALIM. 230V → 24V</text>
+              <text x="84" y="85" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="700">CIRCUITO SEGNALAZIONE</text>
+              <circle cx="42" cy="105" r="5" fill="${active24 ? "#22c55e" : "#475569"}"/>
+              <text x="54" y="108" fill="${active24 ? "#86efac" : "#94a3b8"}" font-size="8.5" font-weight="800">${active24 ? "24V ATTIVA" : "24V SPENTA"}</text>
+              ${drawScrew(34, 24, "L", "bottom")}
+              ${drawScrew(74, 24, "N", "bottom")}
+              ${drawScrew(118, 24, "PE", "bottom")}
+              ${drawScrew(54, 152, "24V+", "top")}
+              ${drawScrew(114, 152, "24V-", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      rcd_2p: {
+        type: "rcd_2p",
+        category: "protezioni",
+        requiresDin: true,
+        shortLabel: "Differenziale 2P",
+        kindLabel: "Protezione Differenziale (ID)",
+        name: "Differenziale 2P (ID)",
+        desc: "Protegge le persone dai contatti indiretti aprendo il circuito in caso di dispersione verso terra.",
+        width: 140,
+        height: 210,
+        terminals: [
+          { port: "1_IN", label: "Ingresso Fase 1", x: 42, y: 24 },
+          { port: "N_IN", label: "Ingresso Neutro N", x: 98, y: 24 },
+          { port: "2_OUT", label: "Uscita Fase 2", x: 42, y: 186 },
+          { port: "N_OUT", label: "Uscita Neutro N", x: 98, y: 186 }
+        ],
+        controls: (inst) => [
+          { id: "toggle", x: 70, y: 112, label: inst.closed ? "I • ON" : "0 • OFF", cls: inst.closed ? "on" : "off" },
+          { id: "test", x: 108, y: 74, label: "T", cls: "test", title: "Pulsante Test differenziale" }
+        ],
+        onControl: (inst, ctrlId, helpers) => {
+          if (ctrlId === "toggle") {
+            inst.closed = !inst.closed;
+            if (inst.closed) inst.tripped = false;
+          } else if (ctrlId === "test" && inst.closed && helpers.simRunning) {
+            inst.closed = false;
+            inst.tripped = true;
+          }
+        },
+        renderSvg: (inst) => {
+          const leverColor = inst.closed ? "#22c55e" : "#ef4444";
+          const flagColor = inst.tripped ? "#ef4444" : (inst.closed ? "#22c55e" : "#64748b");
+          return `
+            <svg width="140" height="210" viewBox="0 0 140 210">
+              <rect x="4" y="4" width="132" height="202" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <rect x="10" y="44" width="120" height="122" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="14" y="48" width="112" height="18" rx="3" fill="#0284c7"/>
+              <text x="20" y="60" fill="#ffffff" font-size="9" font-weight="800">DIFF. ID 25A 30mA</text>
+              <rect x="22" y="72" width="18" height="10" rx="2" fill="${flagColor}" stroke="#334155" stroke-width="1"/>
+              <text x="45" y="80" fill="#334155" font-size="8" font-weight="700">${inst.tripped ? "SCATTATO" : (inst.closed ? "CHIUSO" : "APERTO")}</text>
+              <rect x="26" y="98" width="88" height="28" rx="5" fill="#cbd5e1" stroke="#94a3b8"/>
+              <rect x="${inst.closed ? 58 : 28}" y="101" width="54" height="22" rx="4" fill="${leverColor}" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="34" y1="138" x2="34" y2="158" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="56" y1="138" x2="56" y2="158" stroke="#0f172a" stroke-width="1.5"/>
+              <ellipse cx="45" cy="148" rx="16" ry="5" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+              ${drawScrew(42, 24, "1", "bottom")}
+              ${drawScrew(98, 24, "N", "bottom")}
+              ${drawScrew(42, 186, "2", "top")}
+              ${drawScrew(98, 186, "N", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      mcb_1pn: {
+        type: "mcb_1pn",
+        category: "protezioni",
+        requiresDin: true,
+        shortLabel: "Magnetotermico",
+        kindLabel: "Protezione Magnetotermica (MT)",
+        name: "Magnetotermico 1P+N",
+        desc: "Protegge conduttori e linea da sovraccarichi e cortocircuiti aprendo il circuito.",
+        width: 112,
+        height: 210,
+        terminals: [
+          { port: "1_IN", label: "Ingresso Fase 1", x: 34, y: 24 },
+          { port: "N_IN", label: "Ingresso Neutro N", x: 78, y: 24 },
+          { port: "2_OUT", label: "Uscita Fase 2", x: 34, y: 186 },
+          { port: "N_OUT", label: "Uscita Neutro N", x: 78, y: 186 }
+        ],
+        controls: (inst) => [
+          { id: "toggle", x: 56, y: 112, label: inst.closed ? "I • ON" : "0 • OFF", cls: inst.closed ? "on" : "off" }
+        ],
+        onControl: (inst, ctrlId) => {
+          if (ctrlId === "toggle") {
+            inst.closed = !inst.closed;
+            if (inst.closed) inst.tripped = false;
+          }
+        },
+        renderSvg: (inst) => {
+          const leverColor = inst.closed ? "#22c55e" : "#ef4444";
+          const flagColor = inst.tripped ? "#ef4444" : (inst.closed ? "#22c55e" : "#64748b");
+          return `
+            <svg width="112" height="210" viewBox="0 0 112 210">
+              <rect x="4" y="4" width="104" height="202" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <rect x="10" y="44" width="92" height="122" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="13" y="48" width="86" height="18" rx="3" fill="#1e293b"/>
+              <text x="56" y="60" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="800">MT C16 1P+N</text>
+              <rect x="18" y="72" width="16" height="10" rx="2" fill="${flagColor}" stroke="#334155"/>
+              <text x="39" y="80" fill="#334155" font-size="8" font-weight="700">${inst.tripped ? "CORTO!" : (inst.closed ? "ON" : "OFF")}</text>
+              <rect x="18" y="98" width="76" height="28" rx="5" fill="#cbd5e1" stroke="#94a3b8"/>
+              <rect x="${inst.closed ? 50 : 20}" y="101" width="42" height="22" rx="4" fill="${leverColor}" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="36" y1="136" x2="36" y2="158" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="31" y="142" width="10" height="8" fill="none" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="72" y1="136" x2="72" y2="158" stroke="#0f172a" stroke-width="1.5"/>
+              ${drawScrew(34, 24, "1", "bottom")}
+              ${drawScrew(78, 24, "N", "bottom")}
+              ${drawScrew(34, 186, "2", "top")}
+              ${drawScrew(78, 186, "N", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      term_block_4: {
+        type: "term_block_4",
+        category: "protezioni",
+        requiresDin: true,
+        shortLabel: "Morsettiera Distribuzione",
+        kindLabel: "Barra / Morsettiera Multipolare di Distribuzione",
+        name: "Morsettiera Distribuzione (L1–L3 • N1–N3 • PE)",
+        desc: "Barra multipolare con uscite dedicate per Fase (L1, L2, L3) e Neutro (N1, N2, N3) più Terra (PE): permette di diramare più utenze senza mai mettere 3 fili sotto una vite.",
+        width: 248,
+        height: 158,
+        terminals: [
+          { port: "L1", label: "Fase L1", x: 26, y: 24 },
+          { port: "L2", label: "Fase L2", x: 60, y: 24 },
+          { port: "L3", label: "Fase L3", x: 94, y: 24 },
+          { port: "N1", label: "Neutro N1", x: 134, y: 24 },
+          { port: "N2", label: "Neutro N2", x: 168, y: 24 },
+          { port: "N3", label: "Neutro N3", x: 202, y: 24 },
+          { port: "PE", label: "Terra PE", x: 222, y: 136 }
+        ],
+        renderSvg: () => `
+          <svg width="248" height="158" viewBox="0 0 248 158">
+            <rect x="4" y="4" width="240" height="150" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="12" y="48" width="224" height="62" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+            <text x="124" y="63" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="800">BARRA DISTRIBUZIONE MULTIPOLARE</text>
+            <line x1="20" y1="70" x2="102" y2="70" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="61" y="82" text-anchor="middle" fill="#fbbf24" font-size="7.5" font-weight="800">FASE (L1–L3)</text>
+            <line x1="128" y1="70" x2="210" y2="70" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="169" y="82" text-anchor="middle" fill="#60a5fa" font-size="7.5" font-weight="800">NEUTRO (N1–N3)</text>
+            <text x="124" y="99" text-anchor="middle" fill="#cbd5e1" font-size="7.2" font-weight="700">USCITE DEDICATE • MAX 2 FILI / MORSETTO</text>
+            ${drawScrew(26, 24, "L1", "bottom")}
+            ${drawScrew(60, 24, "L2", "bottom")}
+            ${drawScrew(94, 24, "L3", "bottom")}
+            ${drawScrew(134, 24, "N1", "bottom")}
+            ${drawScrew(168, 24, "N2", "bottom")}
+            ${drawScrew(202, 24, "N3", "bottom")}
+            ${drawScrew(222, 136, "PE", "top")}
+          </svg>
+        `
+      },
+
+      switch_1p: {
+        type: "switch_1p",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Interruttore 1P",
+        kindLabel: "Dispositivo di Comando",
+        name: "Interruttore 1P + PE",
+        desc: "Apre o chiude il conduttore di Fase per comandare un punto luce o linea, con morsetto di Terra (PE).",
+        width: 132,
+        height: 165,
+        terminals: [
+          { port: "L_IN", label: "Ingresso Fase L", x: 32, y: 24 },
+          { port: "L_OUT", label: "Ritorno Lampada 1", x: 66, y: 24 },
+          { port: "PE", label: "Terra PE", x: 100, y: 24 }
+        ],
+        controls: (inst) => [
+          { id: "toggle", x: 66, y: 102, label: inst.closed ? "CHIUSO" : "APERTO", cls: inst.closed ? "on" : "off" }
+        ],
+        onControl: (inst) => { inst.closed = !inst.closed; },
+        renderSvg: (inst) => `
+          <svg width="132" height="165" viewBox="0 0 132 165">
+            <rect x="4" y="4" width="124" height="157" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="16" y="46" width="100" height="104" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="66" y="64" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">INTERR. 1P + PE</text>
+            <line x1="34" y1="134" x2="52" y2="134" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="52" y1="134" x2="${inst.closed ? 74 : 72}" y2="${inst.closed ? 134 : 122}" stroke="${inst.closed ? "#22c55e" : "#ef4444"}" stroke-width="2.5"/>
+            <line x1="74" y1="134" x2="96" y2="134" stroke="#94a3b8" stroke-width="2"/>
+            ${drawScrew(32, 24, "L", "bottom")}
+            ${drawScrew(66, 24, "1", "bottom")}
+            ${drawScrew(100, 24, "PE", "bottom")}
+          </svg>
+        `
+      },
+
+      diverter_1p: {
+        type: "diverter_1p",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Deviatore 1P",
+        kindLabel: "Comando in Scambio (Deviata)",
+        name: "Deviatore 1P + PE",
+        desc: "Devia la Fase dal comune (L) verso l'uscita 1 oppure l'uscita 2, con morsetto di Terra (PE).",
+        width: 156,
+        height: 170,
+        terminals: [
+          { port: "L", label: "Comune L", x: 30, y: 24 },
+          { port: "1", label: "Uscita 1", x: 64, y: 24 },
+          { port: "2", label: "Uscita 2", x: 98, y: 24 },
+          { port: "PE", label: "Terra PE", x: 130, y: 24 }
+        ],
+        controls: (inst) => [
+          { id: "switch_pos", x: 78, y: 106, label: inst.pos === 2 ? "POS. 2" : "POS. 1", cls: "alt", title: "Commuta tra uscita 1 e uscita 2" }
+        ],
+        onControl: (inst, ctrlId) => {
+          if (ctrlId === "switch_pos") inst.pos = inst.pos === 2 ? 1 : 2;
+        },
+        renderSvg: (inst) => {
+          const isPos2 = inst.pos === 2;
+          return `
+            <svg width="156" height="170" viewBox="0 0 156 170">
+              <rect x="4" y="4" width="148" height="162" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <rect x="14" y="48" width="128" height="106" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="78" y="66" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">DEVIATORE 1P + PE</text>
+              <line x1="34" y1="134" x2="54" y2="134" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="54" y1="134" x2="86" y2="${isPos2 ? 142 : 126}" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="88" cy="126" r="3.5" fill="${!isPos2 ? "#22c55e" : "#64748b"}"/>
+              <circle cx="88" cy="142" r="3.5" fill="${isPos2 ? "#22c55e" : "#64748b"}"/>
+              <line x1="91" y1="126" x2="112" y2="126" stroke="#94a3b8" stroke-width="1.8"/>
+              <line x1="91" y1="142" x2="112" y2="142" stroke="#94a3b8" stroke-width="1.8"/>
+              ${drawScrew(30, 24, "L", "bottom")}
+              ${drawScrew(64, 24, "1", "bottom")}
+              ${drawScrew(98, 24, "2", "bottom")}
+              ${drawScrew(130, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      reverser_1p: {
+        type: "reverser_1p",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Invertitore",
+        kindLabel: "Comando di Inversione (Invertita)",
+        name: "Invertitore 1P + PE",
+        desc: "Collega due linee deviate in modo diretto (1→1', 2→2') oppure incrociato (1→2', 2→1'), con Terra (PE).",
+        width: 176,
+        height: 175,
+        terminals: [
+          { port: "IN1", label: "Ingresso 1", x: 28, y: 24 },
+          { port: "IN2", label: "Ingresso 2", x: 64, y: 24 },
+          { port: "OUT1", label: "Uscita 1'", x: 104, y: 24 },
+          { port: "OUT2", label: "Uscita 2'", x: 136, y: 24 },
+          { port: "PE", label: "Terra PE", x: 88, y: 154 }
+        ],
+        controls: (inst) => [
+          { id: "invert", x: 88, y: 94, label: inst.inverted ? "INCROCIATO" : "DRITTO", cls: inst.inverted ? "alt" : "on", title: "Commuta tra collegamento dritto e incrociato" }
+        ],
+        onControl: (inst, ctrlId) => {
+          if (ctrlId === "invert") inst.inverted = !inst.inverted;
+        },
+        renderSvg: (inst) => {
+          const inv = Boolean(inst.inverted);
+          return `
+            <svg width="176" height="175" viewBox="0 0 176 175">
+              <rect x="4" y="4" width="168" height="167" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <rect x="14" y="48" width="148" height="86" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="88" y="65" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">INVERTITORE + PE</text>
+              <line x1="36" y1="116" x2="140" y2="${inv ? 126 : 116}" stroke="#38bdf8" stroke-width="2.3"/>
+              <line x1="36" y1="126" x2="140" y2="${inv ? 116 : 126}" stroke="#f59e0b" stroke-width="2.3"/>
+              ${drawScrew(28, 24, "1", "bottom")}
+              ${drawScrew(64, 24, "2", "bottom")}
+              ${drawScrew(104, 24, "1'", "bottom")}
+              ${drawScrew(136, 24, "2'", "bottom")}
+              ${drawScrew(88, 154, "PE", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      push_na: {
+        type: "push_na",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Pulsante NA",
+        kindLabel: "Comando a Impulso (Normalmente Aperto)",
+        name: "Pulsante NA + PE",
+        desc: "Chiude il contatto quando premuto. Con autoritenuta (13–14), quando lo rilasci il teleruttore resta eccitato.",
+        width: 132,
+        height: 165,
+        terminals: [
+          { port: "IN", label: "Ingresso L", x: 32, y: 24 },
+          { port: "OUT", label: "Uscita impulso", x: 66, y: 24 },
+          { port: "PE", label: "Terra PE", x: 100, y: 24 }
+        ],
+        controls: (inst) => [
+          { id: "press", x: 66, y: 102, label: inst.closed ? "PREMUTO" : "RIPOSO", cls: inst.closed ? "on" : "off", title: "Premi/rilascia pulsante NA" }
+        ],
+        onControl: (inst, ctrlId) => {
+          if (ctrlId === "press") inst.closed = !inst.closed;
+        },
+        renderSvg: (inst) => `
+          <svg width="132" height="165" viewBox="0 0 132 165">
+            <rect x="4" y="4" width="124" height="157" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="16" y="46" width="100" height="104" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="66" y="64" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">PULSANTE NA + PE</text>
+            <line x1="34" y1="134" x2="52" y2="134" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="52" y1="134" x2="${inst.closed ? 74 : 72}" y2="${inst.closed ? 134 : 122}" stroke="${inst.closed ? "#22c55e" : "#f59e0b"}" stroke-width="2.5"/>
+            <line x1="74" y1="134" x2="96" y2="134" stroke="#94a3b8" stroke-width="2"/>
+            ${drawScrew(32, 24, "IN", "bottom")}
+            ${drawScrew(66, 24, "OUT", "bottom")}
+            ${drawScrew(100, 24, "PE", "bottom")}
+          </svg>
+        `
+      },
+
+      push_nc: {
+        type: "push_nc",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Pulsante NC",
+        kindLabel: "Comando di Arresto / Apertura (NC)",
+        name: "Pulsante NC + PE",
+        desc: "Resta chiuso a riposo e apre il circuito quando viene premuto (es. arresto di marcia), con Terra (PE).",
+        width: 132,
+        height: 165,
+        terminals: [
+          { port: "IN", label: "Ingresso L", x: 32, y: 24 },
+          { port: "OUT", label: "Uscita", x: 66, y: 24 },
+          { port: "PE", label: "Terra PE", x: 100, y: 24 }
+        ],
+        controls: (inst) => {
+          const isClosed = !inst.opened;
+          return [
+            { id: "press_nc", x: 66, y: 102, label: isClosed ? "CHIUSO" : "APERTO", cls: isClosed ? "on" : "off", title: "Premi per aprire il contatto NC" }
+          ];
+        },
+        onControl: (inst, ctrlId) => {
+          if (ctrlId === "press_nc") inst.opened = !inst.opened;
+        },
+        renderSvg: (inst) => {
+          const isClosed = !inst.opened;
+          return `
+            <svg width="132" height="165" viewBox="0 0 132 165">
+              <rect x="4" y="4" width="124" height="157" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <rect x="16" y="46" width="100" height="104" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="66" y="64" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">PULSANTE NC + PE</text>
+              <line x1="34" y1="134" x2="52" y2="134" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="52" y1="134" x2="${isClosed ? 74 : 72}" y2="${isClosed ? 134 : 122}" stroke="${isClosed ? "#22c55e" : "#ef4444"}" stroke-width="2.5"/>
+              <line x1="74" y1="134" x2="96" y2="134" stroke="#94a3b8" stroke-width="2"/>
+              ${drawScrew(32, 24, "IN", "bottom")}
+              ${drawScrew(66, 24, "OUT", "bottom")}
+              ${drawScrew(100, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      contactor_230: {
+        type: "contactor_230",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Teleruttore",
+        kindLabel: "Contattore / Teleruttore 230V~",
+        name: "Teleruttore 230V (Potenza + NO + NC) + PE",
+        desc: "Bobina A1–A2 a 230V~: chiude contatto di potenza (1→2) e ausiliario NO (13–14 per autoritenuta), apre NC (21–22 per interblocco).",
+        width: 214,
+        height: 205,
+        terminals: [
+          { port: "A1", label: "Bobina A1", x: 26, y: 24 },
+          { port: "A2", label: "Bobina A2", x: 56, y: 24 },
+          { port: "13_NO", label: "Ausiliario NO (13)", x: 88, y: 24 },
+          { port: "14_NO", label: "Ausiliario NO (14)", x: 118, y: 24 },
+          { port: "21_NC", label: "Ausiliario NC (21)", x: 150, y: 24 },
+          { port: "22_NC", label: "Ausiliario NC (22)", x: 182, y: 24 },
+          { port: "L1_IN", label: "Potenza Ingresso (1)", x: 58, y: 182 },
+          { port: "L2_OUT", label: "Potenza Uscita (2)", x: 114, y: 182 },
+          { port: "PE", label: "Terra PE", x: 168, y: 182 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const energized = ctx && ctx.energizedCoils && ctx.energizedCoils.has(inst.uid);
+          const armatureY = energized ? 98 : 90;
+          return `
+            <svg width="214" height="205" viewBox="0 0 214 205">
+              <rect x="4" y="4" width="206" height="197" rx="10" fill="#1e293b" stroke="${energized ? "#22c55e" : "#475569"}" stroke-width="2"/>
+              <rect x="14" y="48" width="186" height="108" rx="7" fill="#0f172a" stroke="#475569"/>
+              <text x="107" y="65" text-anchor="middle" fill="${energized ? "#4ade80" : "#38bdf8"}" font-size="9.5" font-weight="800">
+                TELERUTTORE KM • ${energized ? "ECCITATO" : "A RIPOSO"}
+              </text>
+              <text x="48" y="84" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="700">BOBINA A1-A2</text>
+              <rect x="24" y="${armatureY}" width="48" height="24" rx="4" fill="${energized ? "#166534" : "#334155"}" stroke="${energized ? "#4ade80" : "#94a3b8"}"/>
+              <text x="48" y="${armatureY + 15}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">${energized ? "230V ON" : "0V OFF"}</text>
+              <text x="103" y="84" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="700">NO (13-14)</text>
+              <line x1="88" y1="112" x2="118" y2="${energized ? 112 : 98}" stroke="${energized ? "#22c55e" : "#94a3b8"}" stroke-width="2.4"/>
+              <text x="103" y="128" text-anchor="middle" fill="${energized ? "#86efac" : "#94a3b8"}" font-size="8" font-weight="800">${energized ? "CHIUSO" : "APERTO"}</text>
+              <text x="166" y="84" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="700">NC (21-22)</text>
+              <line x1="150" y1="112" x2="182" y2="${energized ? 98 : 112}" stroke="${energized ? "#ef4444" : "#f59e0b"}" stroke-width="2.4"/>
+              <text x="166" y="128" text-anchor="middle" fill="${energized ? "#fca5a5" : "#fde68a"}" font-size="8" font-weight="800">${energized ? "APERTO" : "CHIUSO"}</text>
+              <text x="86" y="146" text-anchor="middle" fill="${energized ? "#4ade80" : "#7dd3fc"}" font-size="8" font-weight="800">POTENZA (1→2): ${energized ? "CHIUSO" : "APERTO"}</text>
+              ${drawScrew(26, 24, "A1", "bottom")}
+              ${drawScrew(56, 24, "A2", "bottom")}
+              ${drawScrew(88, 24, "13", "bottom")}
+              ${drawScrew(118, 24, "14", "bottom")}
+              ${drawScrew(150, 24, "21", "bottom")}
+              ${drawScrew(182, 24, "22", "bottom")}
+              ${drawScrew(58, 182, "1", "top")}
+              ${drawScrew(114, 182, "2", "top")}
+              ${drawScrew(168, 182, "PE", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      relay_230: {
+        type: "relay_230",
+        category: "comandi",
+        requiresDin: true,
+        shortLabel: "Relè 230V",
+        kindLabel: "Relè Elettromeccanico 230V~",
+        name: "Relè 230V (1 Scambio) + PE",
+        desc: "Eccita la bobina (A1–A2) a 230V~ commutando il contatto da NC a NO (comune COM), con Terra (PE).",
+        width: 178,
+        height: 195,
+        terminals: [
+          { port: "A1", label: "Bobina A1", x: 30, y: 24 },
+          { port: "A2", label: "Bobina A2", x: 64, y: 24 },
+          { port: "COM", label: "Comune COM", x: 98, y: 24 },
+          { port: "NO", label: "Normalmente Aperto NO", x: 128, y: 24 },
+          { port: "NC", label: "Normalmente Chiuso NC", x: 154, y: 24 },
+          { port: "PE", label: "Terra PE", x: 89, y: 172 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const energized = ctx && ctx.energizedCoils && ctx.energizedCoils.has(inst.uid);
+          return `
+            <svg width="178" height="195" viewBox="0 0 178 195">
+              <rect x="4" y="4" width="170" height="187" rx="10" fill="#1e293b" stroke="${energized ? "#38bdf8" : "#475569"}" stroke-width="2"/>
+              <rect x="16" y="48" width="66" height="96" rx="6" fill="#0f172a" stroke="#475569"/>
+              <text x="49" y="65" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="800">BOBINA</text>
+              <rect x="33" y="${energized ? 80 : 72}" width="32" height="42" rx="4" fill="${energized ? "#0284c7" : "#334155"}" stroke="#94a3b8"/>
+              <text x="49" y="134" text-anchor="middle" fill="${energized ? "#7dd3fc" : "#94a3b8"}" font-size="8.5" font-weight="800">${energized ? "ECCITATA" : "A RIPOSO"}</text>
+              <rect x="90" y="48" width="72" height="96" rx="6" fill="#0f172a" stroke="#475569"/>
+              <text x="126" y="65" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="800">CONTATTO</text>
+              <line x1="104" y1="118" x2="144" y2="${energized ? 86 : 118}" stroke="${energized ? "#22c55e" : "#f59e0b"}" stroke-width="2.5"/>
+              <text x="126" y="134" text-anchor="middle" fill="${energized ? "#86efac" : "#fde68a"}" font-size="8" font-weight="800">${energized ? "COM → NO" : "COM → NC"}</text>
+              ${drawScrew(30, 24, "A1", "bottom")}
+              ${drawScrew(64, 24, "A2", "bottom")}
+              ${drawScrew(98, 24, "COM", "bottom")}
+              ${drawScrew(128, 24, "NO", "bottom")}
+              ${drawScrew(154, 24, "NC", "bottom")}
+              ${drawScrew(89, 172, "PE", "top")}
+            </svg>
+          `;
+        }
+      },
+
+      motor_230: {
+        type: "motor_230",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Motore 230V",
+        kindLabel: "Azionamento Motore 230V~",
+        name: "Motore Elettrico 230V + PE",
+        desc: "Simula un motore alimentato a 230V~ tra Fase (L) e Neutro (N) tramite teleruttore/comando, con Terra (PE).",
+        width: 146,
+        height: 170,
+        terminals: [
+          { port: "L", label: "Fase L", x: 36, y: 24 },
+          { port: "N", label: "Neutro N", x: 73, y: 24 },
+          { port: "PE", label: "Terra PE", x: 110, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const running = ctx && ctx.energizedMotors && ctx.energizedMotors.has(inst.uid);
+          const hasPe = ctx && ctx.groundedMotors && ctx.groundedMotors.has(inst.uid);
+          return `
+            <svg width="146" height="170" viewBox="0 0 146 170">
+              <rect x="4" y="4" width="138" height="162" rx="10" fill="#1e293b" stroke="${running ? "#22c55e" : "#475569"}" stroke-width="2"/>
+              <text x="73" y="52" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">MOTORE 230V + PE</text>
+              <circle cx="73" cy="100" r="28" fill="${running ? "#14532d" : "#0f172a"}" stroke="${running ? "#4ade80" : "#64748b"}" stroke-width="2.5"/>
+              <g class="${running ? "rotor-spin" : ""}">
+                <line x1="53" y1="100" x2="93" y2="100" stroke="${running ? "#86efac" : "#94a3b8"}" stroke-width="3"/>
+                <line x1="73" y1="80" x2="73" y2="120" stroke="${running ? "#86efac" : "#94a3b8"}" stroke-width="3"/>
+                <polygon points="93,96 101,100 93,104" fill="${running ? "#4ade80" : "#94a3b8"}"/>
+                <polygon points="53,104 45,100 53,96" fill="${running ? "#4ade80" : "#94a3b8"}"/>
+              </g>
+              <circle cx="73" cy="100" r="11" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="73" y="103.5" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="900">M</text>
+              <text x="73" y="152" text-anchor="middle" fill="${running ? "#86efac" : "#94a3b8"}" font-size="8.5" font-weight="800">
+                ${running ? (hasPe ? "IN ROTAZIONE + PE" : "IN ROTAZIONE (NO PE!)") : "FERMO"}
+              </text>
+              ${drawScrew(36, 24, "L", "bottom")}
+              ${drawScrew(73, 24, "N", "bottom")}
+              ${drawScrew(110, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      beacon_3c: {
+        type: "beacon_3c",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Colonnina 24V",
+        kindLabel: "Segnalazione Stato 24V (Rosso / Verde / Giallo)",
+        name: "Colonnina / Spie 3 Colori 24V (R/V/G) + PE",
+        desc: "Alimentata a 24V (+ / -) dall'Alimentatore 230V→24V: Rosso = in marcia; Verde = sicuro / a riposo; Giallo = allarme / anomalia.",
+        width: 146,
+        height: 185,
+        terminals: [
+          { port: "V24_IN", label: "Alimentazione 24V (+)", x: 36, y: 24 },
+          { port: "V24_COM", label: "Riferimento 24V (-)", x: 73, y: 24 },
+          { port: "PE", label: "Terra PE", x: 110, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const overvolt230 = ctx && ctx.beaconOvervolt230 && ctx.beaconOvervolt230.has(inst.uid);
+          const powered = ctx && ctx.energizedBeacons && ctx.energizedBeacons.has(inst.uid);
+          const motorRunning = ctx && ctx.energizedMotors && ctx.energizedMotors.size > 0;
+          const alarmState = powered && ctx && ctx.beaconAlarm && ctx.beaconAlarm.has(inst.uid);
+
+          const redActive = powered && !alarmState && motorRunning;
+          const greenActive = powered && !alarmState && !motorRunning;
+          const yellowActive = Boolean(alarmState) || Boolean(overvolt230);
+
+          let statusTxt = "NO 24V";
+          let statusClr = "#94a3b8";
+          if (overvolt230) { statusTxt = "ERR: 230V SU 24V!"; statusClr = "#f87171"; }
+          else if (redActive) { statusTxt = "ROSSO: IN MARCIA"; statusClr = "#f87171"; }
+          else if (greenActive) { statusTxt = "VERDE: SICURO / FERMO"; statusClr = "#4ade80"; }
+          else if (yellowActive) { statusTxt = "GIALLO: ANOMALIA"; statusClr = "#facc15"; }
+
+          return `
+            <svg width="146" height="185" viewBox="0 0 146 185">
+              <rect x="4" y="4" width="138" height="177" rx="10" fill="#1e293b" stroke="${overvolt230 ? "#ef4444" : (powered ? "#38bdf8" : "#475569")}" stroke-width="2"/>
+              <text x="73" y="50" text-anchor="middle" fill="#7dd3fc" font-size="8.2" font-weight="800">COLONNINA 24V R/V/G</text>
+              <rect x="47" y="58" width="52" height="92" rx="12" fill="#0f172a" stroke="#64748b" stroke-width="1.8"/>
+              <circle cx="73" cy="75" r="10" fill="${redActive ? "#ef4444" : "#3f1d1d"}" stroke="#fca5a5" stroke-width="1.2"/>
+              <circle cx="73" cy="104" r="10" fill="${greenActive ? "#22c55e" : "#143322"}" stroke="#86efac" stroke-width="1.2"/>
+              <circle cx="73" cy="133" r="10" fill="${yellowActive ? "#facc15" : "#3b3214"}" stroke="#fde047" stroke-width="1.2"/>
+              <text x="73" y="168" text-anchor="middle" fill="${statusClr}" font-size="8.2" font-weight="800">${statusTxt}</text>
+              ${drawScrew(36, 24, "24V+", "bottom")}
+              ${drawScrew(73, 24, "24V-", "bottom")}
+              ${drawScrew(110, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      lamp_230: {
+        type: "lamp_230",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Punto Luce",
+        kindLabel: "Utilizzatore Illuminazione",
+        name: "Punto Luce 230V + PE",
+        desc: "Carico luminoso alimentato a 230V~ tra Fase (L) e Neutro (N), dotato di morsetto di Terra (PE).",
+        width: 140,
+        height: 165,
+        terminals: [
+          { port: "L", label: "Fase L", x: 34, y: 24 },
+          { port: "N", label: "Neutro N", x: 70, y: 24 },
+          { port: "PE", label: "Terra PE", x: 106, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const isOn = ctx && ctx.energizedLights && ctx.energizedLights.has(inst.uid);
+          return `
+            <svg width="140" height="165" viewBox="0 0 140 165">
+              <rect x="4" y="4" width="132" height="157" rx="10" fill="#1e293b" stroke="${isOn ? "#facc15" : "#475569"}" stroke-width="2"/>
+              <text x="70" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">PUNTO LUCE + PE</text>
+              <circle cx="70" cy="102" r="28" class="${isOn ? "lamp-glow" : ""}" fill="${isOn ? "#fde047" : "#0f172a"}" stroke="${isOn ? "#fef08a" : "#64748b"}" stroke-width="2.5"/>
+              <line x1="56" y1="88" x2="84" y2="116" stroke="${isOn ? "#854d0e" : "#475569"}" stroke-width="2.5"/>
+              <line x1="84" y1="88" x2="56" y2="116" stroke="${isOn ? "#854d0e" : "#475569"}" stroke-width="2.5"/>
+              <text x="70" y="150" text-anchor="middle" fill="${isOn ? "#fde047" : "#94a3b8"}" font-size="9" font-weight="800">${isOn ? "ACCESA" : "SPENTA"}</text>
+              ${drawScrew(34, 24, "L", "bottom")}
+              ${drawScrew(70, 24, "N", "bottom")}
+              ${drawScrew(106, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      socket_230: {
+        type: "socket_230",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Presa 2P+T",
+        kindLabel: "Presa a Spina Civile",
+        name: "Presa 2P+T 16A",
+        desc: "Punto di prelievo 230V~ con Fase (L), Neutro (N) e contatto centrale di Terra (PE).",
+        width: 136,
+        height: 165,
+        terminals: [
+          { port: "L", label: "Fase L", x: 34, y: 24 },
+          { port: "PE", label: "Terra PE", x: 68, y: 24 },
+          { port: "N", label: "Neutro N", x: 102, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const ok = ctx && ctx.energizedSockets && ctx.energizedSockets.has(inst.uid);
+          const hasPe = ctx && ctx.groundedSockets && ctx.groundedSockets.has(inst.uid);
+          return `
+            <svg width="136" height="165" viewBox="0 0 136 165">
+              <rect x="4" y="4" width="128" height="157" rx="10" fill="#1e293b" stroke="${ok ? "#22c55e" : "#475569"}" stroke-width="2"/>
+              <rect x="20" y="48" width="96" height="90" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <circle cx="68" cy="93" r="30" fill="${ok ? "#dcfce7" : "#cbd5e1"}" stroke="${ok ? "#16a34a" : "#64748b"}" stroke-width="1.8"/>
+              <circle cx="54" cy="93" r="4.5" fill="#0f172a"/>
+              <circle cx="68" cy="93" r="4.5" fill="#0f172a"/>
+              <circle cx="82" cy="93" r="4.5" fill="#0f172a"/>
+              <text x="68" y="152" text-anchor="middle" fill="${ok ? "#86efac" : "#94a3b8"}" font-size="8.5" font-weight="800">
+                ${ok ? (hasPe ? "230V OK + PE" : "230V (NO PE!)") : "NON ALIM."}
+              </text>
+              ${drawScrew(34, 24, "L", "bottom")}
+              ${drawScrew(68, 24, "PE", "bottom")}
+              ${drawScrew(102, 24, "N", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      pilot_230: {
+        type: "pilot_230",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Spia 230V",
+        kindLabel: "Segnalazione Luminosa 230V~",
+        name: "Lampada Spia 230V + PE",
+        desc: "Segnala visivamente quando un ramo, un contatto o una marcia è alimentata a 230V~, con Terra (PE).",
+        width: 136,
+        height: 165,
+        terminals: [
+          { port: "L", label: "Fase L", x: 34, y: 24 },
+          { port: "N", label: "Neutro N", x: 68, y: 24 },
+          { port: "PE", label: "Terra PE", x: 102, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const isOn = ctx && ctx.energizedPilots && ctx.energizedPilots.has(inst.uid);
+          return `
+            <svg width="136" height="165" viewBox="0 0 136 165">
+              <rect x="4" y="4" width="128" height="157" rx="10" fill="#1e293b" stroke="${isOn ? "#38bdf8" : "#475569"}" stroke-width="2"/>
+              <text x="68" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">SPIA 230V + PE</text>
+              <circle cx="68" cy="102" r="26" class="${isOn ? "lamp-glow" : ""}" fill="${isOn ? "#38bdf8" : "#0f172a"}" stroke="${isOn ? "#bae6fd" : "#64748b"}" stroke-width="2.5"/>
+              <text x="68" y="150" text-anchor="middle" fill="${isOn ? "#7dd3fc" : "#94a3b8"}" font-size="9" font-weight="800">${isOn ? "ATTIVA" : "SPENTA"}</text>
+              ${drawScrew(34, 24, "L", "bottom")}
+              ${drawScrew(68, 24, "N", "bottom")}
+              ${drawScrew(102, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      },
+
+      load_230: {
+        type: "load_230",
+        category: "utenze",
+        requiresDin: true,
+        shortLabel: "Carico 230V",
+        kindLabel: "Utilizzatore / Carico 230V~",
+        name: "Carico / Utenza 230V + PE",
+        desc: "Simula un utilizzatore alimentato a 230V~ tra Fase (L) e Neutro (N) con collegamento di Terra (PE).",
+        width: 140,
+        height: 165,
+        terminals: [
+          { port: "L", label: "Fase L", x: 34, y: 24 },
+          { port: "N", label: "Neutro N", x: 70, y: 24 },
+          { port: "PE", label: "Terra PE", x: 106, y: 24 }
+        ],
+        renderSvg: (inst, ctx) => {
+          const isOn = ctx && ctx.energizedLoads && ctx.energizedLoads.has(inst.uid);
+          return `
+            <svg width="140" height="165" viewBox="0 0 140 165">
+              <rect x="4" y="4" width="132" height="157" rx="10" fill="#1e293b" stroke="${isOn ? "#22c55e" : "#475569"}" stroke-width="2"/>
+              <text x="70" y="54" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">CARICO 230V + PE</text>
+              <rect x="34" y="76" width="72" height="50" rx="8" fill="${isOn ? "#166534" : "#0f172a"}" stroke="${isOn ? "#4ade80" : "#64748b"}" stroke-width="2"/>
+              <text x="70" y="105" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="800">${isOn ? "IN MARCIA" : "FERMO"}</text>
+              <text x="70" y="150" text-anchor="middle" fill="${isOn ? "#86efac" : "#94a3b8"}" font-size="9" font-weight="800">${isOn ? "ALIMENTATO" : "NON ALIM."}</text>
+              ${drawScrew(34, 24, "L", "bottom")}
+              ${drawScrew(70, 24, "N", "bottom")}
+              ${drawScrew(106, 24, "PE", "bottom")}
+            </svg>
+          `;
+        }
+      }
+    };
+
+    function drawScrew(x, y, label, labelPos) {
+      const ly = labelPos === "top" ? y - 13 : y + 19;
+      return `
+        <g>
+          <rect x="${x - 14}" y="${y - 9}" width="28" height="18" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+          <circle cx="${x}" cy="${y}" r="5.5" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+          <line x1="${x - 3.5}" y1="${y - 2}" x2="${x + 3.5}" y2="${y + 2}" stroke="#1e293b" stroke-width="1.4"/>
+          <text x="${x}" y="${ly}" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="800">${label}</text>
+        </g>
+      `;
+    }
+
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      const btn = document.getElementById("toggleThemeBtn");
+      if (btn) {
+        btn.textContent = next === "light" ? "🌙 Scuro" : "☀️ Chiaro";
+      }
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    }
+
+    function getUnitWidth(inst) {
+      const spec = COMPONENT_REGISTRY[inst.type];
+      return inst.customWidth || spec.width;
+    }
+
+    function getUnitHeight(inst) {
+      const spec = COMPONENT_REGISTRY[inst.type];
+      return inst.customHeight || spec.height;
+    }
+
+    function buildFriendlyLabel(type, index) {
+      const base = COMPONENT_REGISTRY[type]?.shortLabel || "Componente";
+      return index > 1 ? `${base} ${index}` : base;
+    }
+
+    function formatNodeItalian(nodeKey) {
+      const [uid, port] = nodeKey.split(":");
+      const inst = state.instances.find(i => i.uid === uid);
+      const spec = inst ? COMPONENT_REGISTRY[inst.type] : null;
+      const compName = inst ? (inst.label || spec?.shortLabel || uid) : uid;
+      const term = spec?.terminals?.find(t => t.port === port);
+      const portName = term ? term.label : port;
+      return `<b>${compName}</b> (${portName})`;
+    }
+
+    function countWiresOnTerminal(nodeKey, excludeWireId = null) {
+      let c = 0;
+      for (const w of state.wires) {
+        if (excludeWireId && w.id === excludeWireId) continue;
+        if (w.from === nodeKey || w.to === nodeKey) c++;
+      }
+      return c;
+    }
+
+    function checkTerminalWireLimit(nodeKey, excludeWireId = null) {
+      const current = countWiresOnTerminal(nodeKey, excludeWireId);
+      if (current >= 2) {
+        return {
+          ok: false,
+          reason: `Sul morsetto ${formatNodeItalian(nodeKey)} ci sono già <b>2 fili</b> (limite massimo per vite). Usa un'altra uscita della <b>Morsettiera Distribuzione</b> o collega in cascata su un morsetto dedicato.`
+        };
+      }
+      return { ok: true };
+    }
+
+    function getDinBars() {
+      return state.instances.filter(i => COMPONENT_REGISTRY[i.type]?.isDin);
+    }
+
+    function getDinBounds(dinInst) {
+      const len = getUnitWidth(dinInst) * state.compScale;
+      const thick = getUnitHeight(dinInst) * state.compScale;
+      const rot = ((dinInst.rotation % 360) + 360) % 360;
+      if (rot === 90 || rot === 270) {
+        return {
+          vertical: true,
+          x: dinInst.x,
+          y: dinInst.y,
+          w: thick,
+          h: len,
+          start: dinInst.y,
+          end: dinInst.y + len,
+          centerCross: dinInst.x + thick / 2
+        };
+      }
+      return {
+        vertical: false,
+        x: dinInst.x,
+        y: dinInst.y,
+        w: len,
+        h: thick,
+        start: dinInst.x,
+        end: dinInst.x + len,
+        centerCross: dinInst.y + thick / 2
+      };
+    }
+
+    function getCompDinMetrics(inst) {
+      const spec = COMPONENT_REGISTRY[inst.type];
+      const baseW = spec.width;
+      const baseH = spec.height;
+      const rot = ((inst.rotation % 360) + 360) % 360;
+      const isRotatedVertical = rot === 90 || rot === 270;
+      return {
+        baseW,
+        baseH,
+        rot,
+        isRotatedVertical,
+        alongLen: (isRotatedVertical ? baseH : baseW) * state.compScale,
+        crossLen: (isRotatedVertical ? baseW : baseH) * state.compScale
+      };
+    }
+
+    function trySnapToDin(inst, desiredCenterX, desiredCenterY, preferredDinUid = null) {
+      const spec = COMPONENT_REGISTRY[inst.type];
+      if (!spec.requiresDin) {
+        return { ok: true, x: desiredCenterX, y: desiredCenterY };
+      }
+
+      const dinBars = getDinBars();
+      if (!dinBars.length) {
+        return {
+          ok: false,
+          reason: `Non possono esserci componenti volanti sul quadro: inserisci prima una <b>Guida DIN</b> e aggancia lì <b>${inst.label || spec.shortLabel}</b>.`
+        };
+      }
+
+      const m = getCompDinMetrics(inst);
+      const compatibleDins = dinBars.filter(din => {
+        const b = getDinBounds(din);
+        return b.vertical === m.isRotatedVertical;
+      });
+
+      if (!compatibleDins.length) {
+        const neededOrientation = m.isRotatedVertical ? "verticale (ruotata a 90°)" : "orizzontale";
+        return {
+          ok: false,
+          reason: `Per agganciare <b>${inst.label || spec.shortLabel}</b> ruotato a ${m.rot}° serve una <b>Guida DIN ${neededOrientation}</b>.`
+        };
+      }
+
+      const ranked = compatibleDins
+        .map(din => {
+          const b = getDinBounds(din);
+          const dist = b.vertical
+            ? Math.hypot(desiredCenterX - b.centerCross, desiredCenterY - Math.max(b.start, Math.min(b.end, desiredCenterY)))
+            : Math.hypot(desiredCenterY - b.centerCross, desiredCenterX - Math.max(b.start, Math.min(b.end, desiredCenterX)));
+          const bonus = preferredDinUid && din.uid === preferredDinUid ? -40 : 0;
+          return { din, b, score: dist + bonus };
+        })
+        .sort((a, b) => a.score - b.score);
+
+      for (const { din, b } of ranked) {
+        const usableLen = b.end - b.start - 16;
+        if (usableLen < m.alongLen) continue;
+
+        const occupied = state.instances
+          .filter(other => other.uid !== inst.uid && other.mountedDinUid === din.uid)
+          .map(other => {
+            const om = getCompDinMetrics(other);
+            const otherCenter = b.vertical
+              ? other.y + (om.baseH * state.compScale) / 2
+              : other.x + (om.baseW * state.compScale) / 2;
+            return {
+              start: otherCenter - om.alongLen / 2,
+              end: otherCenter + om.alongLen / 2
+            };
+          })
+          .sort((a, b) => a.start - b.start);
+
+        const minCenter = b.start + 8 + m.alongLen / 2;
+        const maxCenter = b.end - 8 - m.alongLen / 2;
+        const desiredAlong = b.vertical ? desiredCenterY : desiredCenterX;
+        let targetAlong = Math.max(minCenter, Math.min(maxCenter, Math.round(desiredAlong / 10) * 10));
+
+        const collides = (candCenter) =>
+          occupied.some(seg => !(candCenter + m.alongLen / 2 + 4 <= seg.start || candCenter - m.alongLen / 2 - 4 >= seg.end));
+
+        let chosenAlong = null;
+        if (!collides(targetAlong)) {
+          chosenAlong = targetAlong;
+        } else {
+          for (let cand = minCenter; cand <= maxCenter; cand += 10) {
+            if (!collides(cand)) {
+              chosenAlong = cand;
+              break;
+            }
+          }
+        }
+
+        if (chosenAlong !== null) {
+          const finalCenterX = b.vertical ? b.centerCross : chosenAlong;
+          const finalCenterY = b.vertical ? chosenAlong : b.centerCross;
+          const topLeftX = Math.round(finalCenterX - (m.baseW * state.compScale) / 2);
+          const topLeftY = Math.round(finalCenterY - (m.baseH * state.compScale) / 2);
+          return { ok: true, x: topLeftX, y: topLeftY, mountedDinUid: din.uid };
+        }
+      }
+
+      return {
+        ok: false,
+        reason: `Spazio insufficiente sulle <b>Guide DIN</b> per <b>${inst.label || spec.shortLabel}</b>: allunga una Guida DIN dal bordo oppure aggiungi un'altra Guida DIN.`
+      };
+    }
+
+    function isPointInsideAnyDuct(pt) {
+      const ducts = state.instances.filter(i => COMPONENT_REGISTRY[i.type]?.isDuct);
+      const margin = 12;
+      for (const d of ducts) {
+        const len = getUnitWidth(d) * state.compScale;
+        const thick = getUnitHeight(d) * state.compScale;
+        const rot = ((d.rotation % 360) + 360) % 360;
+        if (rot === 90) {
+          if (pt.x >= d.x - thick - margin && pt.x <= d.x + margin &&
+              pt.y >= d.y - margin && pt.y <= d.y + len + margin) return true;
+        } else if (rot === 270) {
+          if (pt.x >= d.x - margin && pt.x <= d.x + thick + margin &&
+              pt.y >= d.y - len - margin && pt.y <= d.y + margin) return true;
+        } else if (rot === 180) {
+          if (pt.x >= d.x - len - margin && pt.x <= d.x + margin &&
+              pt.y >= d.y - thick - margin && pt.y <= d.y + margin) return true;
+        } else {
+          if (pt.x >= d.x - margin && pt.x <= d.x + len + margin &&
+              pt.y >= d.y - margin && pt.y <= d.y + thick + margin) return true;
+        }
+      }
+      return false;
+    }
+
+    function wireUsesDuct(p1, waypoints, p2) {
+      const hasDucts = state.instances.some(i => COMPONENT_REGISTRY[i.type]?.isDuct);
+      if (!hasDucts) {
+        return {
+          ok: false,
+          reason: "Non hai ancora inserito alcuna <b>Canalina</b> sul pannello: i cavi non possono restare volanti. Inserisci una Canalina dalla libreria (o usa <b>+ Layout Base Canaline & DIN</b>) e fai passare lì il filo."
+        };
+      }
+
+      const pts = [p1, ...(waypoints || []), p2];
+      for (let i = 1; i < pts.length - 1; i++) {
+        if (isPointInsideAnyDuct(pts[i])) return { ok: true };
+      }
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const steps = 16;
+        for (let s = 1; s < steps; s++) {
+          const sample = {
+            x: a.x + ((b.x - a.x) * s) / steps,
+            y: a.y + ((b.y - a.y) * s) / steps
+          };
+          if (isPointInsideAnyDuct(sample)) return { ok: true };
+        }
+      }
+
+      return {
+        ok: false,
+        reason: "<b>Cavo volante non consentito:</b> i conduttori non possono attraversare il pannello liberi. Durante il collegamento clicca <b>dentro una canalina</b> per creare l'angolo e incanalare il cavo."
+      };
+    }
+
+    function showBannerMessage(title, detail, isInfo = false) {
+      const banner = document.getElementById("faultBanner");
+      banner.classList.toggle("info-mode", isInfo);
+      document.getElementById("faultBannerTitle").textContent = title;
+      document.getElementById("faultBannerDetail").innerHTML = detail;
+      banner.classList.add("visible");
+    }
+
+    function hideFaultBanner() {
+      document.getElementById("faultBanner").classList.remove("visible");
+    }
+
+    function findShortestPath(startNodes, targetSet, adj) {
+      const q = [];
+      const parent = new Map();
+      const visited = new Set();
+
+      startNodes.forEach(s => {
+        visited.add(s);
+        parent.set(s, null);
+        q.push(s);
+      });
+
+      while (q.length) {
+        const cur = q.shift();
+        if (targetSet.has(cur)) {
+          const path = [];
+          let step = cur;
+          while (step) {
+            path.push(step);
+            step = parent.get(step);
+          }
+          return path.reverse();
+        }
+        for (const nxt of (adj.get(cur) || [])) {
+          if (!visited.has(nxt)) {
+            visited.add(nxt);
+            parent.set(nxt, cur);
+            q.push(nxt);
+          }
+        }
+      }
+      return null;
+    }
+
+    function buildGuidedFixSteps(faultType, path, hasAnyBreaker) {
+      const steps = [];
+      if (!path || path.length < 2) {
+        return ["Togli tensione, osserva quali morsetti sono collegati insieme e chiediti dove Fase e Neutro (o Terra) si incontrano senza carico."];
+      }
+      const firstNode = formatNodeItalian(path[0]);
+      const lastNode = formatNodeItalian(path[path.length - 1]);
+
+      if (faultType === "short") {
+        steps.push("Togli tensione per lavorare in sicurezza.");
+        steps.push(`Segui il percorso da ${firstNode} fino a ${lastNode}: in un circuito sano la Fase non può arrivare direttamente sul Neutro senza attraversare un carico.`);
+        steps.push("Individua quale filo mette in comunicazione diretta il ramo di Fase con il ramo di Neutro, spostalo sul morsetto giusto o rimuovilo.");
+        if (hasAnyBreaker) {
+          steps.push("Dopo aver corretto, riarma le protezioni scattate e ridai tensione.");
+        }
+      } else {
+        steps.push("Togli tensione prima di intervenire.");
+        steps.push(`Verifica il tratto tra ${firstNode} e ${lastNode}: la Fase è finita sul conduttore di Terra (PE).`);
+        steps.push("Chiediti quale conduttore è stato collegato per errore su <b>PE</b> e spostalo sul morsetto corretto.");
+        steps.push("Riattiva l'eventuale Differenziale e riprova.");
+      }
+      return steps;
+    }
+
+    const state = {
+      studentName: "",
+      studentClass: "",
+      searchQuery: "",
+      selectedColor: WIRE_COLORS[0].hex,
+      selectedCompUid: null,
+      selectedWireId: null,
+      wiringFrom: null,
+      waypoints: [],
+      pointerPos: null,
+      reattachPreview: null,
+      simRunning: false,
+      compScale: 1,
+      hideLeft: false,
+      hideRight: false,
+      instances: [],
+      wires: [],
+      historyPast: [],
+      historyFuture: [],
+      evalCtx: {
+        energizedCoils: new Set(),
+        active24vPsus: new Set(),
+        energizedMotors: new Set(),
+        groundedMotors: new Set(),
+        energizedBeacons: new Set(),
+        beaconAlarm: new Set(),
+        beaconOvervolt230: new Set(),
+        energizedLights: new Set(),
+        energizedSockets: new Set(),
+        groundedSockets: new Set(),
+        energizedPilots: new Set(),
+        energizedLoads: new Set(),
+        liveNodes: new Set(),
+        live24vNodes: new Set(),
+        burningWires: new Set()
+      }
+    };
+
+    const boardEl = document.getElementById("board");
+    const wiresSvg = document.getElementById("wiresSvg");
+    const termCoords = {};
+
+    function captureSnapshot() {
+      return JSON.stringify({
+        instances: state.instances.map(i => ({
+          uid: i.uid, type: i.type, label: i.label, x: i.x, y: i.y,
+          customWidth: i.customWidth || null, customHeight: i.customHeight || null,
+          mountedDinUid: i.mountedDinUid || null,
+          rotation: i.rotation, pos: i.pos || 1, closed: Boolean(i.closed),
+          opened: Boolean(i.opened), inverted: Boolean(i.inverted), tripped: Boolean(i.tripped)
+        })),
+        wires: state.wires.map(w => ({
+          id: w.id, from: w.from, to: w.to, color: w.color,
+          waypoints: (w.waypoints || []).map(p => ({ x: p.x, y: p.y }))
+        }))
+      });
+    }
+
+    function pushHistory(beforeSnap) {
+      const afterSnap = captureSnapshot();
+      if (beforeSnap === afterSnap) return;
+      state.historyPast.push(beforeSnap);
+      if (state.historyPast.length > 60) state.historyPast.shift();
+      state.historyFuture = [];
+      updateUndoRedoButtons();
+    }
+
+    function applySnapshot(snapStr) {
+      const snap = JSON.parse(snapStr);
+      state.instances = snap.instances.map(i => ({ ...i }));
+      state.wires = snap.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
+      state.selectedCompUid = null;
+      state.selectedWireId = null;
+      cancelWiring();
+      persistAutoSave();
+      renderAll();
+      updateUndoRedoButtons();
+    }
+
+    function undoAction() {
+      if (!state.historyPast.length) return;
+      state.historyFuture.push(captureSnapshot());
+      const prev = state.historyPast.pop();
+      applySnapshot(prev);
+    }
+
+    function redoAction() {
+      if (!state.historyFuture.length) return;
+      state.historyPast.push(captureSnapshot());
+      const next = state.historyFuture.pop();
+      applySnapshot(next);
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById("undoBtn").disabled = state.historyPast.length === 0;
+      document.getElementById("redoBtn").disabled = state.historyFuture.length === 0;
+    }
+
+    const tooltipEl = document.getElementById("hoverTooltip");
+    let tooltipTimer = null;
+
+    function attachDelayedTooltip(el, spec) {
+      el.addEventListener("mouseenter", (e) => {
+        clearTimeout(tooltipTimer);
+        tooltipTimer = setTimeout(() => {
+          document.getElementById("tooltipType").textContent = spec.kindLabel;
+          document.getElementById("tooltipTitle").textContent = spec.name;
+          document.getElementById("tooltipDesc").textContent = spec.desc;
+          positionTooltip(e.clientX, e.clientY);
+          tooltipEl.classList.add("visible");
+        }, 900);
+      });
+      el.addEventListener("mousemove", (e) => {
+        if (tooltipEl.classList.contains("visible")) positionTooltip(e.clientX, e.clientY);
+      });
+      el.addEventListener("mouseleave", () => {
+        clearTimeout(tooltipTimer);
+        tooltipEl.classList.remove("visible");
+      });
+      el.addEventListener("mousedown", () => {
+        clearTimeout(tooltipTimer);
+        tooltipEl.classList.remove("visible");
+      });
+    }
+
+    function positionTooltip(x, y) {
+      tooltipEl.style.left = Math.max(8, Math.min(window.innerWidth - 275, x + 14)) + "px";
+      tooltipEl.style.top = Math.max(8, Math.min(window.innerHeight - 130, y + 14)) + "px";
+    }
+
+    function createInstanceOnBoard(type, x, y, rotation = 0, customWidth = null, customHeight = null) {
+      const item = COMPONENT_REGISTRY[type];
+      if (!item) return null;
+      const count = state.instances.filter(i => i.type === type).length + 1;
+      const uid = `${type.toUpperCase()}_${count}_${Math.floor(Math.random() * 90 + 10)}`;
+      const inst = {
+        uid,
+        type,
+        label: buildFriendlyLabel(type, count),
+        x,
+        y,
+        customWidth: customWidth || item.width,
+        customHeight: customHeight || item.height,
+        mountedDinUid: null,
+        rotation,
+        pos: 1,
+        closed: type === "rcd_2p" || type === "mcb_1pn",
+        opened: false,
+        inverted: false,
+        tripped: false
+      };
+
+      if (item.requiresDin) {
+        const cx = x + (item.width * state.compScale) / 2;
+        const cy = y + (item.height * state.compScale) / 2;
+        const snapRes = trySnapToDin(inst, cx, cy, null);
+        if (!snapRes.ok) {
+          showBannerMessage("🔩 COMPONENTE VOLANTE NON CONSENTITO — USA GUIDA DIN", snapRes.reason, true);
+          return null;
+        }
+        inst.x = snapRes.x;
+        inst.y = snapRes.y;
+        inst.mountedDinUid = snapRes.mountedDinUid;
+      }
+
+      state.instances.push(inst);
+      return inst;
+    }
+
+    function initCatalog() {
+      const container = document.getElementById("catalogGroups");
+      container.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+
+      CATALOG_CATEGORIES.forEach(cat => {
+        const items = Object.values(COMPONENT_REGISTRY).filter(item => {
+          if (item.category !== cat.id) return false;
+          if (!q) return true;
+          return (
+            item.name.toLowerCase().includes(q) ||
+            item.shortLabel.toLowerCase().includes(q) ||
+            item.kindLabel.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q)
+          );
+        });
+        if (q && items.length === 0) return;
+
+        const details = document.createElement("details");
+        details.className = "cat-group";
+        details.open = q ? true : cat.open;
+
+        const summary = document.createElement("summary");
+        summary.textContent = `${cat.label} (${items.length})`;
+        details.appendChild(summary);
+
+        const list = document.createElement("div");
+        list.className = "cat-items";
+
+        items.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "catalog-item";
+
+          const row = document.createElement("div");
+          row.className = "catalog-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "catalog-name";
+          nameSpan.textContent = item.shortLabel;
+
+          const addBtn = document.createElement("button");
+          addBtn.className = "catalog-add";
+          addBtn.textContent = "+ Inserisci";
+          addBtn.onclick = () => {
+            const snap = captureSnapshot();
+            const inst = createInstanceOnBoard(
+              item.type,
+              110 + ((state.instances.length * 140) % 720),
+              145 + (Math.floor(state.instances.length / 4) * 240) % 520,
+              0
+            );
+            if (!inst) return;
+            state.selectedCompUid = inst.uid;
+            state.selectedWireId = null;
+            pushHistory(snap);
+            persistAutoSave();
+            renderAll();
+          };
+
+          row.appendChild(nameSpan);
+          row.appendChild(addBtn);
+          card.appendChild(row);
+          attachDelayedTooltip(card, item);
+          list.appendChild(card);
+        });
+
+        details.appendChild(list);
+        container.appendChild(details);
+      });
+    }
+
+    function initPalette() {
+      const palette = document.getElementById("colorPalette");
+      const miniPalette = document.getElementById("miniColorPalette");
+      palette.innerHTML = "";
+      miniPalette.innerHTML = "";
+      WIRE_COLORS.forEach(c => {
+        const swatch = document.createElement("div");
+        swatch.className = "color-swatch" + (state.selectedColor === c.hex ? " selected" : "");
+        swatch.style.background = c.hex;
+        swatch.title = c.label;
+        swatch.onclick = () => {
+          state.selectedColor = c.hex;
+          initPalette();
+        };
+        palette.appendChild(swatch);
+
+        const miniSwatch = document.createElement("div");
+        miniSwatch.className = "color-swatch" + (state.selectedColor === c.hex ? " selected" : "");
+        miniSwatch.style.width = "18px";
+        miniSwatch.style.height = "18px";
+        miniSwatch.style.background = c.hex;
+        miniSwatch.title = c.label;
+        miniSwatch.onclick = () => {
+          state.selectedColor = c.hex;
+          initPalette();
+        };
+        miniPalette.appendChild(miniSwatch);
+      });
+    }
+
+    function updatePanelVisibility() {
+      const ws = document.getElementById("workspace");
+      ws.classList.toggle("hide-left", state.hideLeft);
+      ws.classList.toggle("hide-right", state.hideRight);
+      document.getElementById("toggleLeftBtn").classList.toggle("panel-active", !state.hideLeft);
+      document.getElementById("toggleRightBtn").classList.toggle("panel-active", !state.hideRight);
+      setTimeout(() => {
+        computeTerminalCoordinates();
+        renderWires();
+      }, 30);
+    }
+
+    function updateSelectedBoxes() {
+      const lbl = document.getElementById("selectedLabel");
+      const rotBtn = document.getElementById("rotateBtn");
+      const renBtn = document.getElementById("renameBtn");
+      const delBtn = document.getElementById("deleteCompBtn");
+      const comp = state.instances.find(i => i.uid === state.selectedCompUid);
+
+      if (!comp) {
+        lbl.textContent = "Nessun elemento selezionato";
+        rotBtn.disabled = true;
+        renBtn.disabled = true;
+        delBtn.disabled = true;
+      } else {
+        const spec = COMPONENT_REGISTRY[comp.type];
+        const sizeText = spec.widening
+          ? ` • ${getUnitWidth(comp)}×${getUnitHeight(comp)}px`
+          : (spec.resizable ? ` • ${getUnitWidth(comp)}px` : "");
+        lbl.textContent = `${comp.label || spec.shortLabel}${sizeText} • ${comp.rotation}°`;
+        rotBtn.disabled = false;
+        renBtn.disabled = Boolean(spec.structural);
+        delBtn.disabled = false;
+      }
+
+      const wireBox = document.getElementById("wireEditBox");
+      const selWire = state.wires.find(w => w.id === state.selectedWireId);
+      wireBox.classList.toggle("visible", Boolean(selWire));
+      if (selWire) {
+        document.getElementById("wireEndpointsLabel").innerHTML =
+          `<b>Filo:</b> ${formatNodeItalian(selWire.from)} → ${formatNodeItalian(selWire.to)}<br>` +
+          `<span class="hint">Trascina i pallini arancioni alle estremità per cambiare morsetto.</span>`;
+      }
+    }
+
+    function renderComponents() {
+      const emptyHint = document.getElementById("emptyBoardHint");
+      if (emptyHint) {
+        emptyHint.style.display = state.instances.length === 0 ? "flex" : "none";
+      }
+
+      boardEl.querySelectorAll(".comp-unit").forEach(el => el.remove());
+
+      state.instances.forEach(inst => {
+        const spec = COMPONENT_REGISTRY[inst.type];
+        if (!spec) return;
+
+        const w = getUnitWidth(inst);
+        const h = getUnitHeight(inst);
+        const rot = ((inst.rotation % 360) + 360) % 360;
+        const isVertStruct = spec.structural && (rot === 90 || rot === 270);
+
+        const el = document.createElement("div");
+        el.className = "comp-unit" +
+          (spec.requiresDin ? " din-mounted" : "") +
+          (spec.structural ? " structural-unit" : "") +
+          (isVertStruct ? " is-vertical" : "") +
+          (state.selectedCompUid === inst.uid ? " selected" : "") +
+          (inst.tripped ? " tripped" : "");
+        el.id = "comp_" + inst.uid;
+        el.style.left = inst.x + "px";
+        el.style.top = inst.y + "px";
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        el.style.transform = "scale(" + state.compScale + ") rotate(" + inst.rotation + "deg)";
+
+        el.innerHTML = spec.renderSvg(inst, state.evalCtx);
+
+        if (!spec.hideBadge) {
+          const badge = document.createElement("div");
+          badge.className = "comp-tag-badge";
+          badge.textContent = inst.label || spec.shortLabel;
+          el.appendChild(badge);
+        }
+
+        const dragZone = document.createElement("div");
+        dragZone.className = "drag-zone";
+        enableDragComponent(dragZone, inst);
+        attachDelayedTooltip(dragZone, spec);
+        el.appendChild(dragZone);
+
+        if (spec.resizable) {
+          const rotHandle = document.createElement("div");
+          rotHandle.className = "struct-rotate-handle";
+          rotHandle.textContent = "↻";
+          rotHandle.title = "Clicca per ruotare di 90°";
+          rotHandle.onmousedown = (e) => {
+            e.stopPropagation();
+            const snap = captureSnapshot();
+            state.selectedCompUid = inst.uid;
+            inst.rotation = (inst.rotation + 90) % 360;
+            pushHistory(snap);
+            persistAutoSave();
+            renderAll();
+          };
+          el.appendChild(rotHandle);
+
+          const leftEdge = document.createElement("div");
+          leftEdge.className = "struct-edge-handle left";
+          leftEdge.title = "Allunga / accorcia estremità";
+          enableResizeStructural(leftEdge, inst, "left");
+          el.appendChild(leftEdge);
+
+          const rightEdge = document.createElement("div");
+          rightEdge.className = "struct-edge-handle right";
+          rightEdge.title = "Allunga / accorcia estremità";
+          enableResizeStructural(rightEdge, inst, "right");
+          el.appendChild(rightEdge);
+
+          if (spec.widening) {
+            const topEdge = document.createElement("div");
+            topEdge.className = "struct-edge-handle top";
+            topEdge.title = "Allarga / restringi canalina";
+            enableWidenStructural(topEdge, inst, "top");
+            el.appendChild(topEdge);
+
+            const bottomEdge = document.createElement("div");
+            bottomEdge.className = "struct-edge-handle bottom";
+            bottomEdge.title = "Allarga / restringi canalina";
+            enableWidenStructural(bottomEdge, inst, "bottom");
+            el.appendChild(bottomEdge);
+          }
+        }
+
+        spec.terminals.forEach(t => {
+          const hit = document.createElement("div");
+          hit.className = "term-hit";
+          hit.style.left = t.x + "px";
+          hit.style.top = t.y + "px";
+          hit.dataset.termKey = inst.uid + ":" + t.port;
+          hit.title = `${inst.label || spec.shortLabel} — ${t.label}`;
+          hit.onmousedown = (e) => {
+            e.stopPropagation();
+            startOrFinishWire(inst.uid, t.port);
+          };
+          el.appendChild(hit);
+        });
+
+        if (typeof spec.controls === "function") {
+          spec.controls(inst).forEach(ctrl => {
+            const btn = document.createElement("button");
+            btn.className = "face-btn " + (ctrl.cls || "");
+            btn.style.left = ctrl.x + "px";
+            btn.style.top = ctrl.y + "px";
+            btn.textContent = ctrl.label;
+            if (ctrl.title) btn.title = ctrl.title;
+            btn.onmousedown = (e) => {
+              e.stopPropagation();
+              const snap = captureSnapshot();
+              if (typeof spec.onControl === "function") {
+                spec.onControl(inst, ctrl.id, { simRunning: state.simRunning });
+              }
+              pushHistory(snap);
+              persistAutoSave();
+              renderAll();
+            };
+            el.appendChild(btn);
+          });
+        }
+
+        boardEl.appendChild(el);
+      });
+
+      computeTerminalCoordinates();
+      renderWires();
+      updateSelectedBoxes();
+    }
+
+    function enableResizeStructural(handle, inst, side) {
+      handle.onmousedown = (e) => {
+        e.stopPropagation();
+        const snap = captureSnapshot();
+        state.selectedCompUid = inst.uid;
+        state.selectedWireId = null;
+        updateSelectedBoxes();
+
+        const boardRect = boardEl.getBoundingClientRect();
+        const rot = ((inst.rotation % 360) + 360) % 360;
+        const origLen = getUnitWidth(inst);
+        const origX = inst.x;
+        const origY = inst.y;
+
+        const onMove = (ev) => {
+          const curX = ev.clientX - boardRect.left;
+          const curY = ev.clientY - boardRect.top;
+
+          if (rot === 0) {
+            const fixedX = side === "right" ? origX : origX + origLen * state.compScale;
+            const rawDist = side === "right" ? (curX - origX) : (fixedX - curX);
+            const nextLen = Math.max(90, Math.min(1150, Math.round((rawDist / state.compScale) / 10) * 10));
+            inst.customWidth = nextLen;
+            if (side === "left") inst.x = Math.max(8, Math.round((fixedX - nextLen * state.compScale) / 10) * 10);
+          } else if (rot === 90) {
+            const fixedY = side === "right" ? origY : origY + origLen * state.compScale;
+            const rawDist = side === "right" ? (curY - origY) : (fixedY - curY);
+            const nextLen = Math.max(90, Math.min(1150, Math.round((rawDist / state.compScale) / 10) * 10));
+            inst.customWidth = nextLen;
+            if (side === "left") inst.y = Math.max(8, Math.round((fixedY - nextLen * state.compScale) / 10) * 10);
+          } else if (rot === 180) {
+            const fixedX = side === "right" ? origX : origX - origLen * state.compScale;
+            const rawDist = side === "right" ? (origX - curX) : (curX - fixedX);
+            const nextLen = Math.max(90, Math.min(1150, Math.round((rawDist / state.compScale) / 10) * 10));
+            inst.customWidth = nextLen;
+            if (side === "left") inst.x = Math.max(8, Math.round((fixedX + nextLen * state.compScale) / 10) * 10);
+          } else if (rot === 270) {
+            const fixedY = side === "right" ? origY : origY - origLen * state.compScale;
+            const rawDist = side === "right" ? (origY - curY) : (curY - fixedY);
+            const nextLen = Math.max(90, Math.min(1150, Math.round((rawDist / state.compScale) / 10) * 10));
+            inst.customWidth = nextLen;
+            if (side === "left") inst.y = Math.max(8, Math.round((fixedY + nextLen * state.compScale) / 10) * 10);
+          }
+
+          renderComponents();
+        };
+
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          pushHistory(snap);
+          persistAutoSave();
+          renderAll();
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      };
+    }
+
+    function enableWidenStructural(handle, inst, side) {
+      handle.onmousedown = (e) => {
+        e.stopPropagation();
+        const snap = captureSnapshot();
+        state.selectedCompUid = inst.uid;
+        state.selectedWireId = null;
+        updateSelectedBoxes();
+
+        const boardRect = boardEl.getBoundingClientRect();
+        const rot = ((inst.rotation % 360) + 360) % 360;
+        const origThick = getUnitHeight(inst);
+        const origX = inst.x;
+        const origY = inst.y;
+
+        const onMove = (ev) => {
+          const curX = ev.clientX - boardRect.left;
+          const curY = ev.clientY - boardRect.top;
+
+          if (rot === 0) {
+            const fixedY = side === "bottom" ? origY : origY + origThick * state.compScale;
+            const rawDist = side === "bottom" ? (curY - origY) : (fixedY - curY);
+            const nextThick = Math.max(32, Math.min(180, Math.round((rawDist / state.compScale) / 6) * 6));
+            inst.customHeight = nextThick;
+            if (side === "top") inst.y = Math.max(8, Math.round((fixedY - nextThick * state.compScale) / 6) * 6);
+          } else if (rot === 90) {
+            const fixedX = side === "bottom" ? origX : origX - origThick * state.compScale;
+            const rawDist = side === "bottom" ? (origX - curX) : (curX - fixedX);
+            const nextThick = Math.max(32, Math.min(180, Math.round((rawDist / state.compScale) / 6) * 6));
+            inst.customHeight = nextThick;
+            if (side === "top") inst.x = Math.max(40, Math.round((fixedX + nextThick * state.compScale) / 6) * 6);
+          } else if (rot === 180) {
+            const fixedY = side === "bottom" ? origY : origY - origThick * state.compScale;
+            const rawDist = side === "bottom" ? (origY - curY) : (curY - fixedY);
+            const nextThick = Math.max(32, Math.min(180, Math.round((rawDist / state.compScale) / 6) * 6));
+            inst.customHeight = nextThick;
+            if (side === "top") inst.y = Math.max(40, Math.round((fixedY + nextThick * state.compScale) / 6) * 6);
+          } else if (rot === 270) {
+            const fixedX = side === "bottom" ? origX : origX + origThick * state.compScale;
+            const rawDist = side === "bottom" ? (curX - origX) : (fixedX - curX);
+            const nextThick = Math.max(32, Math.min(180, Math.round((rawDist / state.compScale) / 6) * 6));
+            inst.customHeight = nextThick;
+            if (side === "top") inst.x = Math.max(8, Math.round((fixedX - nextThick * state.compScale) / 6) * 6);
+          }
+
+          renderComponents();
+        };
+
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          pushHistory(snap);
+          persistAutoSave();
+          renderAll();
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      };
+    }
+
+    function enableDragComponent(handle, inst) {
+      handle.onmousedown = (e) => {
+        if (state.wiringFrom) return;
+        e.stopPropagation();
+        const snap = captureSnapshot();
+        state.selectedCompUid = inst.uid;
+        state.selectedWireId = null;
+        updateSelectedBoxes();
+        document.querySelectorAll(".comp-unit").forEach(c => {
+          c.classList.toggle("selected", c.id === "comp_" + inst.uid);
+        });
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = inst.x;
+        const origY = inst.y;
+        const spec = COMPONENT_REGISTRY[inst.type];
+        const halfW = (spec.width * state.compScale) / 2;
+        const halfH = (spec.height * state.compScale) / 2;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          const rawX = Math.max(8, Math.min(boardEl.clientWidth - 45, Math.round((origX + dx) / 10) * 10));
+          const rawY = Math.max(8, Math.min(boardEl.clientHeight - 45, Math.round((origY + dy) / 10) * 10));
+
+          if (spec.requiresDin) {
+            const snapped = trySnapToDin(inst, rawX + halfW, rawY + halfH, inst.mountedDinUid);
+            if (snapped.ok) {
+              inst.x = snapped.x;
+              inst.y = snapped.y;
+              inst.mountedDinUid = snapped.mountedDinUid;
+            }
+          } else {
+            inst.x = rawX;
+            inst.y = rawY;
+          }
+
+          const el = document.getElementById("comp_" + inst.uid);
+          if (el) {
+            el.style.left = inst.x + "px";
+            el.style.top = inst.y + "px";
+          }
+          computeTerminalCoordinates();
+          renderWires();
+        };
+
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          pushHistory(snap);
+          persistAutoSave();
+        };
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      };
+    }
+
+    function computeTerminalCoordinates() {
+      const rect = boardEl.getBoundingClientRect();
+      Object.keys(termCoords).forEach(k => delete termCoords[k]);
+      document.querySelectorAll(".term-hit").forEach(dot => {
+        const r = dot.getBoundingClientRect();
+        termCoords[dot.dataset.termKey] = {
+          x: r.left - rect.left + r.width / 2,
+          y: r.top - rect.top + r.height / 2
+        };
+      });
+    }
+
+    function startOrFinishWire(uid, port) {
+      if (!state.wiringFrom) {
+        const fromKey = uid + ":" + port;
+        const limitCheck = checkTerminalWireLimit(fromKey);
+        if (!limitCheck.ok) {
+          showBannerMessage("🔌 LIMITE MAX 2 FILI PER MORSETTO", limitCheck.reason, true);
+          return;
+        }
+        state.wiringFrom = { uid, port };
+        state.waypoints = [];
+        state.selectedWireId = null;
+        updateSelectedBoxes();
+        highlightWiringSource();
+        return;
+      }
+
+      if (state.wiringFrom.uid === uid && state.wiringFrom.port === port) {
+        cancelWiring();
+        return;
+      }
+
+      const fromKey = state.wiringFrom.uid + ":" + state.wiringFrom.port;
+      const toKey = uid + ":" + port;
+      const exists = state.wires.some(w => (w.from === fromKey && w.to === toKey) || (w.from === toKey && w.to === fromKey));
+
+      if (!exists) {
+        const fromLimit = checkTerminalWireLimit(fromKey);
+        if (!fromLimit.ok) {
+          showBannerMessage("🔌 LIMITE MAX 2 FILI PER MORSETTO", fromLimit.reason, true);
+          cancelWiring();
+          return;
+        }
+        const toLimit = checkTerminalWireLimit(toKey);
+        if (!toLimit.ok) {
+          showBannerMessage("🔌 LIMITE MAX 2 FILI PER MORSETTO", toLimit.reason, true);
+          cancelWiring();
+          return;
+        }
+
+        const p1 = termCoords[fromKey];
+        const p2 = termCoords[toKey];
+        const ductCheck = wireUsesDuct(p1, state.waypoints, p2);
+        if (!ductCheck.ok) {
+          showBannerMessage("🚧 CAVO VOLANTE NON CONSENTITO", ductCheck.reason, true);
+          cancelWiring();
+          return;
+        }
+
+        const snap = captureSnapshot();
+        const newId = "W_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        state.wires.push({
+          id: newId,
+          from: fromKey,
+          to: toKey,
+          color: state.selectedColor,
+          waypoints: [...state.waypoints]
+        });
+        state.selectedWireId = newId;
+        pushHistory(snap);
+        persistAutoSave();
+      }
+
+      cancelWiring();
+      renderAll();
+    }
+
+    function cancelWiring() {
+      state.wiringFrom = null;
+      state.waypoints = [];
+      state.pointerPos = null;
+      highlightWiringSource();
+      renderWires();
+    }
+
+    function highlightWiringSource() {
+      const target = state.wiringFrom ? (state.wiringFrom.uid + ":" + state.wiringFrom.port) : null;
+      document.querySelectorAll(".term-hit").forEach(dot => {
+        dot.classList.toggle("selected", dot.dataset.termKey === target);
+      });
+    }
+
+    boardEl.onmousemove = (e) => {
+      if (!state.wiringFrom) return;
+      const rect = boardEl.getBoundingClientRect();
+      state.pointerPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      renderWires();
+    };
+
+    boardEl.onmousedown = (e) => {
+      const rect = boardEl.getBoundingClientRect();
+      const pt = { x: Math.round((e.clientX - rect.left) / 10) * 10, y: Math.round((e.clientY - rect.top) / 10) * 10 };
+
+      if (state.wiringFrom) {
+        e.stopPropagation();
+        state.waypoints.push(pt);
+        renderWires();
+        return;
+      }
+
+      state.selectedCompUid = null;
+      state.selectedWireId = null;
+      updateSelectedBoxes();
+      document.querySelectorAll(".comp-unit").forEach(c => c.classList.remove("selected"));
+      renderWires();
+    };
+
+    function buildSmoothPolyline(points) {
+      if (!points.length) return "";
+      if (points.length === 1) return "M " + points[0].x + " " + points[0].y;
+      let d = "M " + points[0].x + " " + points[0].y;
+      for (let i = 1; i < points.length - 1; i++) {
+        const prev = points[i - 1], cur = points[i], nxt = points[i + 1];
+        const inDx = cur.x - prev.x, inDy = cur.y - prev.y;
+        const outDx = nxt.x - cur.x, outDy = nxt.y - cur.y;
+        const lenIn = Math.hypot(inDx, inDy) || 1;
+        const lenOut = Math.hypot(outDx, outDy) || 1;
+        const r = Math.min(10, lenIn * 0.35, lenOut * 0.35);
+        d += ` L ${cur.x - (inDx / lenIn) * r} ${cur.y - (inDy / lenIn) * r} Q ${cur.x} ${cur.y} ${cur.x + (outDx / lenOut) * r} ${cur.y + (outDy / lenOut) * r}`;
+      }
+      const last = points[points.length - 1];
+      return d + " L " + last.x + " " + last.y;
+    }
+
+    function startDragWaypoint(wire, wpIndex, e) {
+      e.stopPropagation();
+      const snap = captureSnapshot();
+      state.selectedWireId = wire.id;
+      state.selectedCompUid = null;
+      updateSelectedBoxes();
+
+      const rect = boardEl.getBoundingClientRect();
+      const onMove = (ev) => {
+        wire.waypoints[wpIndex] = {
+          x: Math.max(10, Math.min(boardEl.clientWidth - 10, Math.round((ev.clientX - rect.left) / 10) * 10)),
+          y: Math.max(10, Math.min(boardEl.clientHeight - 10, Math.round((ev.clientY - rect.top) / 10) * 10))
+        };
+        renderWires();
+      };
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        const p1 = termCoords[wire.from], p2 = termCoords[wire.to];
+        const check = wireUsesDuct(p1, wire.waypoints, p2);
+        if (!check.ok) {
+          showBannerMessage("🚧 CAVO FUORI CANALINA", check.reason, true);
+        }
+        pushHistory(snap);
+        persistAutoSave();
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    function findNearestTerminalKey(x, y, maxDist = 24) {
+      let bestKey = null;
+      let bestD = maxDist;
+      Object.entries(termCoords).forEach(([key, pos]) => {
+        const d = Math.hypot(pos.x - x, pos.y - y);
+        if (d <= bestD) {
+          bestD = d;
+          bestKey = key;
+        }
+      });
+      return bestKey;
+    }
+
+    function startDragEndpoint(wire, endField, e) {
+      e.stopPropagation();
+      const snap = captureSnapshot();
+      state.selectedWireId = wire.id;
+      state.selectedCompUid = null;
+      updateSelectedBoxes();
+
+      const rect = boardEl.getBoundingClientRect();
+      let candidateKey = null;
+
+      const onMove = (ev) => {
+        const x = ev.clientX - rect.left;
+        const y = ev.clientY - rect.top;
+        candidateKey = findNearestTerminalKey(x, y, 26);
+
+        document.querySelectorAll(".term-hit").forEach(dot => {
+          dot.classList.toggle("reattach-target", dot.dataset.termKey === candidateKey);
+        });
+
+        const snapPt = candidateKey && termCoords[candidateKey] ? termCoords[candidateKey] : { x, y };
+        state.reattachPreview = { wireId: wire.id, endField, point: snapPt };
+        renderWires();
+      };
+
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        document.querySelectorAll(".term-hit").forEach(dot => dot.classList.remove("reattach-target"));
+        state.reattachPreview = null;
+
+        const otherEnd = endField === "from" ? wire.to : wire.from;
+        if (candidateKey && candidateKey !== otherEnd) {
+          const limitCheck = checkTerminalWireLimit(candidateKey, wire.id);
+          if (!limitCheck.ok) {
+            showBannerMessage("🔌 LIMITE MAX 2 FILI PER MORSETTO", limitCheck.reason, true);
+          } else {
+            const duplicate = state.wires.some(w =>
+              w.id !== wire.id &&
+              ((w.from === candidateKey && w.to === otherEnd) || (w.from === otherEnd && w.to === candidateKey))
+            );
+            if (!duplicate) {
+              wire[endField] = candidateKey;
+              pushHistory(snap);
+              persistAutoSave();
+            }
+          }
+        }
+        renderAll();
+      };
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    function insertWaypointOnWire(wire, clickPt) {
+      const p1 = termCoords[wire.from];
+      const p2 = termCoords[wire.to];
+      if (!p1 || !p2) return;
+      const pts = [p1, ...(wire.waypoints || []), p2];
+      let bestSeg = 0;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const d = Math.hypot(clickPt.x - mx, clickPt.y - my);
+        if (d < bestDist) {
+          bestDist = d;
+          bestSeg = i;
+        }
+      }
+      const snap = captureSnapshot();
+      if (!Array.isArray(wire.waypoints)) wire.waypoints = [];
+      wire.waypoints.splice(bestSeg, 0, clickPt);
+      state.selectedWireId = wire.id;
+      pushHistory(snap);
+      persistAutoSave();
+      updateSelectedBoxes();
+      renderWires();
+    }
+
+    function renderWires() {
+      wiresSvg.innerHTML = "";
+      state.wires.forEach(w => {
+        let p1 = termCoords[w.from];
+        let p2 = termCoords[w.to];
+        if (state.reattachPreview && state.reattachPreview.wireId === w.id) {
+          if (state.reattachPreview.endField === "from") p1 = state.reattachPreview.point;
+          else p2 = state.reattachPreview.point;
+        }
+        if (!p1 || !p2) return;
+
+        const pts = [p1, ...(w.waypoints || []), p2];
+        const d = buildSmoothPolyline(pts);
+        const isSel = state.selectedWireId === w.id;
+        const isBurning = state.evalCtx.burningWires && state.evalCtx.burningWires.has(w.id);
+        const isLive230 =
+          state.simRunning &&
+          !isBurning &&
+          state.evalCtx.liveNodes &&
+          state.evalCtx.liveNodes.has(w.from) &&
+          state.evalCtx.liveNodes.has(w.to);
+        const isLive24 =
+          state.simRunning &&
+          !isBurning &&
+          state.evalCtx.live24vNodes &&
+          state.evalCtx.live24vNodes.has(w.from) &&
+          state.evalCtx.live24vNodes.has(w.to);
+
+        if (w.color === "#f8fafc" || w.color === "#f1f5f9") {
+          const outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          outline.setAttribute("d", d);
+          outline.setAttribute("fill", "none");
+          outline.setAttribute("stroke", "#334155");
+          outline.setAttribute("stroke-width", isSel ? "7" : "5.5");
+          outline.setAttribute("stroke-linejoin", "round");
+          outline.setAttribute("stroke-linecap", "round");
+          wiresSvg.appendChild(outline);
+        }
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        line.setAttribute("d", d);
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", w.color);
+        line.setAttribute("stroke-width", isSel ? "5" : "3.6");
+        line.setAttribute("stroke-linejoin", "round");
+        line.setAttribute("stroke-linecap", "round");
+        if (isBurning) line.setAttribute("class", "wire-burning");
+        else if (isSel) line.setAttribute("filter", "drop-shadow(0 0 5px rgba(2,132,199,0.95))");
+
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hit.setAttribute("d", d);
+        hit.setAttribute("fill", "none");
+        hit.setAttribute("class", "wire-hit");
+        hit.onmousedown = (e) => {
+          if (state.wiringFrom) return;
+          e.stopPropagation();
+          state.selectedWireId = w.id;
+          state.selectedCompUid = null;
+          updateSelectedBoxes();
+          renderWires();
+        };
+        hit.ondblclick = (e) => {
+          e.stopPropagation();
+          const rect = boardEl.getBoundingClientRect();
+          const pt = {
+            x: Math.round((e.clientX - rect.left) / 10) * 10,
+            y: Math.round((e.clientY - rect.top) / 10) * 10
+          };
+          insertWaypointOnWire(w, pt);
+        };
+
+        wiresSvg.appendChild(line);
+
+        if (isLive230 || isLive24) {
+          const pulse = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          pulse.setAttribute("d", d);
+          pulse.setAttribute("fill", "none");
+          pulse.setAttribute("stroke", isLive24 ? "#7dd3fc" : "#fef08a");
+          pulse.setAttribute("stroke-width", "2.2");
+          pulse.setAttribute("stroke-linecap", "round");
+          pulse.setAttribute("class", "wire-live-flow");
+          wiresSvg.appendChild(pulse);
+        }
+
+        wiresSvg.appendChild(hit);
+
+        if (Array.isArray(w.waypoints) && w.waypoints.length > 0) {
+          w.waypoints.forEach((wp, idx) => {
+            const handle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            handle.setAttribute("cx", wp.x);
+            handle.setAttribute("cy", wp.y);
+            handle.setAttribute("r", isSel ? "6" : "4.5");
+            handle.setAttribute("class", "waypoint-handle");
+            handle.setAttribute("title", "Trascina per spostare l'angolo • Tasto destro per rimuovere l'angolo");
+            handle.onmousedown = (e) => {
+              if (e.button === 2) return;
+              startDragWaypoint(w, idx, e);
+            };
+            handle.oncontextmenu = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const snap = captureSnapshot();
+              w.waypoints.splice(idx, 1);
+              pushHistory(snap);
+              persistAutoSave();
+              renderWires();
+            };
+            wiresSvg.appendChild(handle);
+          });
+        }
+
+        if (isSel) {
+          [
+            { endField: "from", pt: p1, title: "Trascina su un altro morsetto per cambiare partenza" },
+            { endField: "to", pt: p2, title: "Trascina su un altro morsetto per cambiare arrivo" }
+          ].forEach(ep => {
+            const endHandle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            endHandle.setAttribute("cx", ep.pt.x);
+            endHandle.setAttribute("cy", ep.pt.y);
+            endHandle.setAttribute("r", "7");
+            endHandle.setAttribute("class", "endpoint-handle");
+            endHandle.setAttribute("title", ep.title);
+            endHandle.onmousedown = (e) => startDragEndpoint(w, ep.endField, e);
+            wiresSvg.appendChild(endHandle);
+          });
+        }
+      });
+
+      if (state.wiringFrom) {
+        const start = termCoords[state.wiringFrom.uid + ":" + state.wiringFrom.port];
+        if (start) {
+          const pts = [start, ...state.waypoints];
+          if (state.pointerPos) pts.push(state.pointerPos);
+          const preview = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          preview.setAttribute("d", buildSmoothPolyline(pts));
+          preview.setAttribute("fill", "none");
+          preview.setAttribute("stroke", state.selectedColor);
+          preview.setAttribute("stroke-width", "3.2");
+          preview.setAttribute("stroke-dasharray", "6 4");
+          wiresSvg.appendChild(preview);
+
+          state.waypoints.forEach(wp => {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", wp.x);
+            c.setAttribute("cy", wp.y);
+            c.setAttribute("r", "4.5");
+            c.setAttribute("fill", "#0284c7");
+            wiresSvg.appendChild(c);
+          });
+        }
+      }
+    }
+
+    function buildAdjacency(energizedCoilUids = new Set()) {
+      const adj = new Map();
+      const link = (a, b) => {
+        if (!adj.has(a)) adj.set(a, new Set());
+        if (!adj.has(b)) adj.set(b, new Set());
+        adj.get(a).add(b);
+        adj.get(b).add(a);
+      };
+
+      state.wires.forEach(w => link(w.from, w.to));
+
+      state.instances.forEach(inst => {
+        if (inst.type === "term_block_4") {
+          link(inst.uid + ":L1", inst.uid + ":L2");
+          link(inst.uid + ":L2", inst.uid + ":L3");
+          link(inst.uid + ":N1", inst.uid + ":N2");
+          link(inst.uid + ":N2", inst.uid + ":N3");
+        }
+        if ((inst.type === "rcd_2p" || inst.type === "mcb_1pn") && inst.closed) {
+          link(inst.uid + ":1_IN", inst.uid + ":2_OUT");
+          link(inst.uid + ":N_IN", inst.uid + ":N_OUT");
+        }
+        if (inst.type === "switch_1p" && inst.closed) {
+          link(inst.uid + ":L_IN", inst.uid + ":L_OUT");
+        }
+        if (inst.type === "diverter_1p") {
+          const outPort = inst.pos === 2 ? "2" : "1";
+          link(inst.uid + ":L", inst.uid + ":" + outPort);
+        }
+        if (inst.type === "reverser_1p") {
+          if (inst.inverted) {
+            link(inst.uid + ":IN1", inst.uid + ":OUT2");
+            link(inst.uid + ":IN2", inst.uid + ":OUT1");
+          } else {
+            link(inst.uid + ":IN1", inst.uid + ":OUT1");
+            link(inst.uid + ":IN2", inst.uid + ":OUT2");
+          }
+        }
+        if (inst.type === "push_na" && inst.closed) {
+          link(inst.uid + ":IN", inst.uid + ":OUT");
+        }
+        if (inst.type === "push_nc" && !inst.opened) {
+          link(inst.uid + ":IN", inst.uid + ":OUT");
+        }
+        if (inst.type === "contactor_230") {
+          const isExcited = energizedCoilUids.has(inst.uid);
+          if (isExcited) {
+            link(inst.uid + ":13_NO", inst.uid + ":14_NO");
+            link(inst.uid + ":L1_IN", inst.uid + ":L2_OUT");
+          } else {
+            link(inst.uid + ":21_NC", inst.uid + ":22_NC");
+          }
+        }
+        if (inst.type === "relay_230") {
+          const activePort = energizedCoilUids.has(inst.uid) ? "NO" : "NC";
+          link(inst.uid + ":COM", inst.uid + ":" + activePort);
+        }
+      });
+
+      return adj;
+    }
+
+    function bfs(startKey, adj) {
+      const visited = new Set([startKey]);
+      const q = [startKey];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nxt of (adj.get(cur) || [])) {
+          if (!visited.has(nxt)) {
+            visited.add(nxt);
+            q.push(nxt);
+          }
+        }
+      }
+      return visited;
+    }
+
+    function evaluateCircuit() {
+      const liveEl = document.getElementById("liveStatus");
+      const faultEl = document.getElementById("faultBox");
+      const prevEnergizedCoils = new Set(state.evalCtx.energizedCoils || []);
+
+      state.evalCtx = {
+        energizedCoils: new Set(),
+        active24vPsus: new Set(),
+        energizedMotors: new Set(),
+        groundedMotors: new Set(),
+        energizedBeacons: new Set(),
+        beaconAlarm: new Set(),
+        beaconOvervolt230: new Set(),
+        energizedLights: new Set(),
+        energizedSockets: new Set(),
+        groundedSockets: new Set(),
+        energizedPilots: new Set(),
+        energizedLoads: new Set(),
+        liveNodes: new Set(),
+        live24vNodes: new Set(),
+        burningWires: new Set()
+      };
+
+      if (!state.simRunning) {
+        liveEl.innerHTML = "Impianto non alimentato. Premi <b>Dai Tensione 230V</b>.";
+        faultEl.innerHTML = "";
+        return;
+      }
+
+      const lSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":L");
+      const nSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":N");
+      const peSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":PE");
+
+      if (!lSources.length || !nSources.length) {
+        liveEl.innerHTML = '<span class="badge-warn">Nessuna sorgente 230V sul quadro.</span> Inserisci <b>Rete 230V</b> dalla libreria.';
+        faultEl.innerHTML = "";
+        return;
+      }
+
+      let energizedCoils = new Set(prevEnergizedCoils);
+      let adj = buildAdjacency(energizedCoils);
+      let reachL = new Set(lSources.flatMap(s => [...bfs(s, adj)]));
+      let reachN = new Set(nSources.flatMap(s => [...bfs(s, adj)]));
+      let reachPE = new Set(peSources.flatMap(s => [...bfs(s, adj)]));
+
+      for (let pass = 0; pass < 4; pass++) {
+        const nextCoils = new Set();
+        state.instances.filter(i => i.type === "relay_230" || i.type === "contactor_230").forEach(coilComp => {
+          const a1 = coilComp.uid + ":A1", a2 = coilComp.uid + ":A2";
+          if ((reachL.has(a1) && reachN.has(a2)) || (reachN.has(a1) && reachL.has(a2))) {
+            nextCoils.add(coilComp.uid);
+          }
+        });
+        energizedCoils = nextCoils;
+        adj = buildAdjacency(energizedCoils);
+        reachL = new Set(lSources.flatMap(s => [...bfs(s, adj)]));
+        reachN = new Set(nSources.flatMap(s => [...bfs(s, adj)]));
+        reachPE = new Set(peSources.flatMap(s => [...bfs(s, adj)]));
+      }
+
+      state.evalCtx.energizedCoils = energizedCoils;
+
+      const shortNodes = [...reachL].filter(k => reachN.has(k));
+      const earthNodes = [...reachL].filter(k => reachPE.has(k));
+      const shortLN = shortNodes.length > 0;
+      const earthFault = earthNodes.length > 0;
+
+      if (shortLN) {
+        state.instances.filter(i => i.type === "mcb_1pn" && i.closed).forEach(mcb => {
+          if (reachL.has(mcb.uid + ":1_IN") || reachN.has(mcb.uid + ":N_IN")) {
+            mcb.closed = false;
+            mcb.tripped = true;
+          }
+        });
+      }
+
+      if (earthFault) {
+        state.instances.filter(i => i.type === "rcd_2p" && i.closed).forEach(rcd => {
+          if (reachL.has(rcd.uid + ":1_IN")) {
+            rcd.closed = false;
+            rcd.tripped = true;
+          }
+        });
+      }
+
+      if (shortLN || earthFault) {
+        energizedCoils = new Set();
+        state.evalCtx.energizedCoils = energizedCoils;
+        adj = buildAdjacency(energizedCoils);
+        reachL = new Set(lSources.flatMap(s => [...bfs(s, adj)]));
+        reachN = new Set(nSources.flatMap(s => [...bfs(s, adj)]));
+        reachPE = new Set(peSources.flatMap(s => [...bfs(s, adj)]));
+      }
+
+      const stillShort = [...reachL].some(k => reachN.has(k));
+      state.evalCtx.liveNodes = new Set([...reachL, ...reachN, ...reachPE]);
+
+      const pos24Sources = [];
+      const neg24Sources = [];
+      if (!stillShort) {
+        state.instances.filter(i => i.type === "psu_24v").forEach(psu => {
+          const lin = psu.uid + ":L_IN";
+          const nin = psu.uid + ":N_IN";
+          if ((reachL.has(lin) && reachN.has(nin)) || (reachN.has(lin) && reachL.has(nin))) {
+            state.evalCtx.active24vPsus.add(psu.uid);
+            pos24Sources.push(psu.uid + ":V24_POS");
+            neg24Sources.push(psu.uid + ":V24_NEG");
+          }
+        });
+      }
+
+      const reach24Pos = new Set(pos24Sources.flatMap(s => [...bfs(s, adj)]));
+      const reach24Neg = new Set(neg24Sources.flatMap(s => [...bfs(s, adj)]));
+      state.evalCtx.live24vNodes = new Set([...reach24Pos, ...reach24Neg]);
+
+      if (shortLN || earthFault) {
+        const hotSet = new Set([...reachL, ...reachN, ...reachPE]);
+        state.wires.forEach(w => {
+          if (hotSet.has(w.from) && hotSet.has(w.to)) {
+            if (
+              (shortLN && (reachL.has(w.from) || reachN.has(w.from) || reachL.has(w.to) || reachN.has(w.to))) ||
+              (earthFault && (reachL.has(w.from) || reachPE.has(w.from) || reachL.has(w.to) || reachPE.has(w.to)))
+            ) {
+              state.evalCtx.burningWires.add(w.id);
+            }
+          }
+        });
+      }
+
+      if (!stillShort) {
+        state.instances.filter(i => i.type === "motor_230").forEach(mot => {
+          const l = mot.uid + ":L", n = mot.uid + ":N", pe = mot.uid + ":PE";
+          if ((reachL.has(l) && reachN.has(n)) || (reachN.has(l) && reachL.has(n))) {
+            state.evalCtx.energizedMotors.add(mot.uid);
+          }
+          if (reachPE.has(pe)) state.evalCtx.groundedMotors.add(mot.uid);
+        });
+
+        state.instances.filter(i => i.type === "beacon_3c").forEach(bcn => {
+          const vPos = bcn.uid + ":V24_IN";
+          const vNeg = bcn.uid + ":V24_COM";
+          const wrong230 =
+            (reachL.has(vPos) && (reachN.has(vNeg) || reachL.has(vNeg))) ||
+            (reachN.has(vPos) && (reachL.has(vNeg) || reachN.has(vNeg)));
+          if (wrong230) {
+            state.evalCtx.beaconOvervolt230.add(bcn.uid);
+            return;
+          }
+          if ((reach24Pos.has(vPos) && reach24Neg.has(vNeg)) || (reach24Neg.has(vPos) && reach24Pos.has(vNeg))) {
+            state.evalCtx.energizedBeacons.add(bcn.uid);
+            const hasPushNcOpen = state.instances.some(p => p.type === "push_nc" && p.opened);
+            if (hasPushNcOpen) state.evalCtx.beaconAlarm.add(bcn.uid);
+          }
+        });
+
+        state.instances.filter(i => i.type === "lamp_230").forEach(lamp => {
+          const l = lamp.uid + ":L", n = lamp.uid + ":N";
+          if ((reachL.has(l) && reachN.has(n)) || (reachN.has(l) && reachL.has(n))) {
+            state.evalCtx.energizedLights.add(lamp.uid);
+          }
+        });
+        state.instances.filter(i => i.type === "socket_230").forEach(sock => {
+          const l = sock.uid + ":L", n = sock.uid + ":N", pe = sock.uid + ":PE";
+          if ((reachL.has(l) && reachN.has(n)) || (reachN.has(l) && reachL.has(n))) {
+            state.evalCtx.energizedSockets.add(sock.uid);
+          }
+          if (reachPE.has(pe)) state.evalCtx.groundedSockets.add(sock.uid);
+        });
+        state.instances.filter(i => i.type === "pilot_230").forEach(p => {
+          const l = p.uid + ":L", n = p.uid + ":N";
+          if ((reachL.has(l) && reachN.has(n)) || (reachN.has(l) && reachL.has(n))) {
+            state.evalCtx.energizedPilots.add(p.uid);
+          }
+        });
+        state.instances.filter(i => i.type === "load_230").forEach(ld => {
+          const l = ld.uid + ":L", n = ld.uid + ":N";
+          if ((reachL.has(l) && reachN.has(n)) || (reachN.has(l) && reachL.has(n))) {
+            state.evalCtx.energizedLoads.add(ld.uid);
+          }
+        });
+      }
+
+      const trippedList = state.instances.filter(i => i.tripped);
+      const hasAnyBreaker = state.instances.some(i => i.type === "mcb_1pn" || i.type === "rcd_2p");
+
+      if (shortLN) {
+        const path = findShortestPath(lSources, reachN, adj);
+        const fixSteps = buildGuidedFixSteps("short", path, hasAnyBreaker);
+        const involved = path ? path.map(formatNodeItalian).join(" → ") : shortNodes.map(formatNodeItalian).join(" ↔ ");
+        const msg =
+          `<b>Percorso in cortocircuito:</b> ${involved}<br>` +
+          `<b>Ragiona così per risolverlo:</b>` +
+          `<ol class="fix-steps">${fixSteps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+        liveEl.innerHTML = '<span class="badge-err">🔥 CORTOCIRCUITO FASE–NEUTRO</span>';
+        faultEl.innerHTML = msg;
+        showBannerMessage("🔥 ERRORE ALLA TENSIONE: CORTOCIRCUITO FASE–NEUTRO", msg, false);
+      } else if (earthFault) {
+        const path = findShortestPath(lSources, reachPE, adj);
+        const fixSteps = buildGuidedFixSteps("earth", path, hasAnyBreaker);
+        const involved = path ? path.map(formatNodeItalian).join(" → ") : earthNodes.map(formatNodeItalian).join(" ↔ ");
+        const msg =
+          `<b>Percorso verso terra:</b> ${involved}<br>` +
+          `<b>Ragiona così per risolverlo:</b>` +
+          `<ol class="fix-steps">${fixSteps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+        liveEl.innerHTML = '<span class="badge-err">⚡ DISPERSIONE FASE–TERRA</span>';
+        faultEl.innerHTML = msg;
+        showBannerMessage("⚡ ERRORE ALLA TENSIONE: DISPERSIONE FASE–TERRA (PE)", msg, false);
+      } else if (state.evalCtx.beaconOvervolt230.size > 0) {
+        const overNames = [...state.evalCtx.beaconOvervolt230]
+          .map(uid => `<b>${state.instances.find(i => i.uid === uid)?.label || "Colonnina 24V"}</b>`)
+          .join(", ");
+        const msg =
+          `Su ${overNames} è arrivata la <b>230V</b> al posto della <b>24V</b>.<br>` +
+          `Togli tensione e alimenta la colonnina dall'uscita <b>24V+ / 24V-</b> dell'<b>Alimentatore 230V → 24V</b>.`;
+        liveEl.innerHTML = '<span class="badge-err">⚠ SOVRATENSIONE 230V SU COLONNINA 24V</span>';
+        faultEl.innerHTML = msg;
+        showBannerMessage("⚠ TENSIONE ERRATA SU COLONNINA 24V", msg, false);
+      } else if (trippedList.length) {
+        hideFaultBanner();
+        const names = trippedList.map(t => `<b>${t.label || COMPONENT_REGISTRY[t.type]?.shortLabel}</b>`).join(", ");
+        liveEl.innerHTML = '<span class="badge-warn">⚠ PROTEZIONE APERTA</span>';
+        faultEl.innerHTML = `È intervenuto: ${names}. Chiediti che guasto ha causato l'intervento prima di riarmare.`;
+      } else {
+        hideFaultBanner();
+        faultEl.innerHTML = "";
+        const activeLoads = state.evalCtx.energizedMotors.size + state.evalCtx.energizedBeacons.size + state.evalCtx.energizedLights.size + state.evalCtx.energizedPilots.size + state.evalCtx.energizedLoads.size;
+        liveEl.innerHTML =
+          `<div>Motori in rotazione: <span class='badge-ok'>${state.evalCtx.energizedMotors.size}</span> • Utenze/Colonnine 24V attive: <span class='badge-ok'>${activeLoads}</span></div>` +
+          `<div>Alim. 24V attivi: <span class='badge-ok'>${state.evalCtx.active24vPsus.size}</span> • Bobine eccitate: <span class='badge-ok'>${state.evalCtx.energizedCoils.size}</span></div>`;
+      }
+    }
+
+    function applyTerminalIndicators() {
+      if (!state.simRunning) return;
+      const lSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":L");
+      const nSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":N");
+      const peSources = state.instances.filter(i => i.type === "alim_230").map(i => i.uid + ":PE");
+      const adj = buildAdjacency(state.evalCtx.energizedCoils);
+      const reachL = new Set(lSources.flatMap(s => [...bfs(s, adj)]));
+      const reachN = new Set(nSources.flatMap(s => [...bfs(s, adj)]));
+      const reachPE = new Set(peSources.flatMap(s => [...bfs(s, adj)]));
+
+      document.querySelectorAll(".term-hit").forEach(dot => {
+        const k = dot.dataset.termKey;
+        if (reachL.has(k)) dot.classList.add("live-phase");
+        else if (reachN.has(k)) dot.classList.add("live-neutral");
+        else if (reachPE.has(k)) dot.classList.add("live-pe");
+        else if (state.evalCtx.live24vNodes && state.evalCtx.live24vNodes.has(k)) dot.classList.add("live-24v");
+      });
+    }
+
+    function verifyCircuit() {
+      const wiredUids = new Set();
+      state.wires.forEach(w => {
+        wiredUids.add(w.from.split(":")[0]);
+        wiredUids.add(w.to.split(":")[0]);
+      });
+
+      if (!wiredUids.size) {
+        document.getElementById("verifySummary").innerHTML = "Nessun collegamento presente sul pannello.";
+        document.getElementById("verifyList").innerHTML = "";
+        return;
+      }
+
+      const checks = [];
+      const hasAlim = state.instances.some(i => i.type === "alim_230" && wiredUids.has(i.uid));
+      checks.push({
+        ok: hasAlim,
+        text: "Sorgente Rete 230V presente e collegata",
+        hint: "Da dove arriva l'energia che alimenta comando e potenza?"
+      });
+
+      const beacons = state.instances.filter(i => i.type === "beacon_3c" && wiredUids.has(i.uid));
+      if (beacons.length) {
+        const hasPsu24 = state.instances.some(i => i.type === "psu_24v" && wiredUids.has(i.uid));
+        checks.push({
+          ok: hasPsu24,
+          text: "Alimentatore 230V → 24V presente per la Colonnina 3 Colori",
+          hint: "Su quale tensione nominale lavora la colonnina a 3 colori sullo schema?"
+        });
+      }
+
+      const looseWires = state.wires.filter(w => {
+        const p1 = termCoords[w.from], p2 = termCoords[w.to];
+        return p1 && p2 && !wireUsesDuct(p1, w.waypoints, p2).ok;
+      });
+      checks.push({
+        ok: looseWires.length === 0,
+        text: looseWires.length === 0
+          ? "Tutti i cavi passano in canalina"
+          : `${looseWires.length} cavo/i volante/i fuori canalina`,
+        hint: "Quali fili tagliano il pannello senza passare da una canalina?"
+      });
+
+      const contactors = state.instances.filter(i => i.type === "contactor_230" && wiredUids.has(i.uid));
+      const hasPushNa = state.instances.some(i => i.type === "push_na" && wiredUids.has(i.uid));
+      if (contactors.length && hasPushNa) {
+        contactors.forEach(km => {
+          const has13 = state.wires.some(w => w.from === km.uid + ":13_NO" || w.to === km.uid + ":13_NO");
+          const has14 = state.wires.some(w => w.from === km.uid + ":14_NO" || w.to === km.uid + ":14_NO");
+          const hasA1 = state.wires.some(w => w.from === km.uid + ":A1" || w.to === km.uid + ":A1");
+          checks.push({
+            ok: has13 && has14 && hasA1,
+            text: `${km.label}: ramo autoritenuta (13_NO → 14_NO → A1)`,
+            hint: "Quando rilasci il pulsante NA, quale percorso deve tenere eccitata la bobina A1?"
+          });
+        });
+      }
+
+      state.instances.filter(i => (i.type === "motor_230" || i.type === "socket_230") && wiredUids.has(i.uid)).forEach(dev => {
+        const hasPeWire = state.wires.some(w => w.from === dev.uid + ":PE" || w.to === dev.uid + ":PE");
+        checks.push({
+          ok: hasPeWire,
+          text: `${dev.label}: conduttore di Terra (PE) collegato`,
+          hint: "In caso di guasto d'isolamento sull'involucro, dove viene scaricata la corrente?"
+        });
+      });
+
+      const passed = checks.filter(c => c.ok).length;
+      document.getElementById("verifySummary").innerHTML =
+        "Controlli superati: <span class='" + (passed === checks.length ? "badge-ok" : "badge-warn") + "'>" + passed + " / " + checks.length + "</span>";
+      const list = document.getElementById("verifyList");
+      list.innerHTML = "";
+      checks.forEach(c => {
+        const li = document.createElement("li");
+        li.innerHTML =
+          `<div><span class='${c.ok ? "badge-ok" : "badge-err"}'>${c.ok ? "✔" : "✘"}</span> ${c.text}</div>` +
+          (!c.ok && c.hint ? `<div class="hint" style="padding-left:16px;">💡 Ragiona: ${c.hint}</div>` : "");
+        list.appendChild(li);
+      });
+    }
+
+    function rotateSelected() {
+      const comp = state.instances.find(i => i.uid === state.selectedCompUid);
+      if (!comp) return;
+      const snap = captureSnapshot();
+      const prevRotation = comp.rotation;
+      comp.rotation = (comp.rotation + 90) % 360;
+      const spec = COMPONENT_REGISTRY[comp.type];
+
+      if (spec.requiresDin) {
+        const halfW = (spec.width * state.compScale) / 2;
+        const halfH = (spec.height * state.compScale) / 2;
+        const snapped = trySnapToDin(comp, comp.x + halfW, comp.y + halfH, comp.mountedDinUid);
+        if (!snapped.ok) {
+          comp.rotation = prevRotation;
+          showBannerMessage("🔩 ROTAZIONE VINCOLATA ALLE GUIDE DIN", snapped.reason, true);
+          return;
+        }
+        comp.x = snapped.x;
+        comp.y = snapped.y;
+        comp.mountedDinUid = snapped.mountedDinUid;
+      }
+
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    }
+
+    function renameSelected() {
+      const comp = state.instances.find(i => i.uid === state.selectedCompUid);
+      if (!comp) return;
+      const nextName = prompt("Nuova sigla/etichetta per il componente:", comp.label || "");
+      if (nextName && nextName.trim()) {
+        const snap = captureSnapshot();
+        comp.label = nextName.trim();
+        pushHistory(snap);
+        persistAutoSave();
+        renderAll();
+      }
+    }
+
+    function deleteSelected() {
+      if (!state.selectedCompUid) return;
+      const snap = captureSnapshot();
+      const uid = state.selectedCompUid;
+      state.instances = state.instances.filter(i => i.uid !== uid);
+      state.wires = state.wires.filter(w => !w.from.startsWith(uid + ":") && !w.to.startsWith(uid + ":"));
+      state.selectedCompUid = null;
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    }
+
+    document.getElementById("toggleThemeBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
+    document.getElementById("toggleLeftBtn").onclick = () => {
+      state.hideLeft = !state.hideLeft;
+      updatePanelVisibility();
+    };
+    document.getElementById("toggleRightBtn").onclick = () => {
+      state.hideRight = !state.hideRight;
+      updatePanelVisibility();
+    };
+    document.getElementById("miniRotateBtn").onclick = rotateSelected;
+    document.getElementById("miniDeleteBtn").onclick = () => {
+      if (state.selectedWireId) {
+        document.getElementById("deleteWireBtn").click();
+      } else {
+        deleteSelected();
+      }
+    };
+
+    document.getElementById("addStarterLayoutBtn").onclick = () => {
+      const snap = captureSnapshot();
+      createInstanceOnBoard("duct_long", 70, 20, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 470, 20, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 870, 20, 0, 380, 40);
+
+      createInstanceOnBoard("duct_long", 70, 320, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 470, 320, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 870, 320, 0, 380, 40);
+
+      createInstanceOnBoard("duct_long", 70, 620, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 470, 620, 0, 380, 40);
+      createInstanceOnBoard("duct_long", 870, 620, 0, 380, 40);
+
+      createInstanceOnBoard("duct_long", 50, 70, 90, 380, 40);
+      createInstanceOnBoard("duct_long", 50, 470, 90, 380, 40);
+      createInstanceOnBoard("duct_long", 1290, 70, 90, 380, 40);
+      createInstanceOnBoard("duct_long", 1290, 470, 90, 380, 40);
+
+      createInstanceOnBoard("din_bar", 110, 155, 0, 520, 36);
+      createInstanceOnBoard("din_bar", 670, 155, 0, 520, 36);
+      createInstanceOnBoard("din_bar", 110, 455, 0, 520, 36);
+      createInstanceOnBoard("din_bar", 670, 455, 0, 520, 36);
+
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    };
+
+    document.getElementById("catalogSearch").oninput = (e) => {
+      state.searchQuery = e.target.value;
+      initCatalog();
+    };
+    document.getElementById("closeFaultBannerBtn").onclick = hideFaultBanner;
+
+    document.getElementById("applyColorToWireBtn").onclick = () => {
+      if (!state.selectedWireId) return;
+      const w = state.wires.find(item => item.id === state.selectedWireId);
+      if (w) {
+        const snap = captureSnapshot();
+        w.color = state.selectedColor;
+        pushHistory(snap);
+        persistAutoSave();
+        renderWires();
+      }
+    };
+
+    document.getElementById("deleteWireBtn").onclick = () => {
+      if (!state.selectedWireId) return;
+      const snap = captureSnapshot();
+      state.wires = state.wires.filter(item => item.id !== state.selectedWireId);
+      state.selectedWireId = null;
+      updateSelectedBoxes();
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    };
+
+    document.getElementById("boardSizeSelect").onchange = (e) => {
+      const [w, h] = e.target.value.split("x").map(Number);
+      boardEl.style.width = w + "px";
+      boardEl.style.height = h + "px";
+      computeTerminalCoordinates();
+      renderWires();
+    };
+
+    document.getElementById("compScaleSelect").onchange = (e) => {
+      state.compScale = Number(e.target.value) || 1;
+      renderComponents();
+      applyTerminalIndicators();
+    };
+
+    function exportJson() {
+      const payload = {
+        app: "TTIM-Lab",
+        mode: "general",
+        savedAt: new Date().toISOString(),
+        student: {
+          name: document.getElementById("studentName").value.trim(),
+          className: document.getElementById("studentClass").value.trim()
+        },
+        instances: state.instances.map(i => ({
+          uid: i.uid, type: i.type, label: i.label, x: i.x, y: i.y,
+          customWidth: i.customWidth || null, customHeight: i.customHeight || null,
+          mountedDinUid: i.mountedDinUid || null,
+          rotation: i.rotation, pos: i.pos || 1, closed: i.closed, opened: i.opened, inverted: i.inverted
+        })),
+        wires: state.wires
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const safeName = (payload.student.name || "studente").replace(/\s+/g, "_");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TTIM_Quadro_${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJsonFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.instances) || !Array.isArray(data.wires)) throw new Error();
+          const snap = captureSnapshot();
+          state.instances = data.instances.map((i, idx) => ({
+            uid: i.uid,
+            type: i.type,
+            label: i.label || buildFriendlyLabel(i.type, idx + 1),
+            x: i.x, y: i.y,
+            customWidth: i.customWidth || null,
+            customHeight: i.customHeight || null,
+            mountedDinUid: i.mountedDinUid || null,
+            rotation: i.rotation || 0,
+            pos: i.pos || 1,
+            closed: typeof i.closed === "boolean" ? i.closed : true,
+            opened: Boolean(i.opened),
+            inverted: Boolean(i.inverted),
+            tripped: false
+          }));
+          state.wires = data.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
+          state.selectedCompUid = null;
+          state.selectedWireId = null;
+          cancelWiring();
+          document.getElementById("studentName").value = (data.student && data.student.name) || "";
+          document.getElementById("studentClass").value = (data.student && data.student.className) || "";
+          pushHistory(snap);
+          persistAutoSave();
+          renderAll();
+        } catch (err) {
+          alert("File .JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function persistAutoSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studentName: document.getElementById("studentName").value,
+          studentClass: document.getElementById("studentClass").value,
+          instances: state.instances.map(i => ({
+            uid: i.uid, type: i.type, label: i.label, x: i.x, y: i.y,
+            customWidth: i.customWidth || null, customHeight: i.customHeight || null,
+            mountedDinUid: i.mountedDinUid || null,
+            rotation: i.rotation, pos: i.pos || 1, closed: i.closed, opened: i.opened, inverted: i.inverted
+          })),
+          wires: state.wires
+        }));
+      } catch (e) {}
+    }
+
+    function loadAutoSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.instances)) {
+          state.instances = data.instances.map((i, idx) => ({
+            uid: i.uid,
+            type: i.type,
+            label: i.label || buildFriendlyLabel(i.type, idx + 1),
+            x: i.x, y: i.y,
+            customWidth: i.customWidth || null,
+            customHeight: i.customHeight || null,
+            mountedDinUid: i.mountedDinUid || null,
+            rotation: i.rotation || 0,
+            pos: i.pos || 1,
+            closed: typeof i.closed === "boolean" ? i.closed : true,
+            opened: Boolean(i.opened),
+            inverted: Boolean(i.inverted),
+            tripped: false
+          }));
+        }
+        if (Array.isArray(data.wires)) state.wires = data.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
+        document.getElementById("studentName").value = data.studentName || "";
+        document.getElementById("studentClass").value = data.studentClass || "";
+      } catch (e) {}
+    }
+
+    function renderAll() {
+      evaluateCircuit();
+      renderComponents();
+      applyTerminalIndicators();
+    }
+
+    document.getElementById("undoBtn").onclick = undoAction;
+    document.getElementById("redoBtn").onclick = redoAction;
+    document.getElementById("rotateBtn").onclick = rotateSelected;
+    document.getElementById("renameBtn").onclick = renameSelected;
+    document.getElementById("deleteCompBtn").onclick = deleteSelected;
+
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undoAction();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+        e.preventDefault();
+        redoAction();
+        return;
+      }
+      if (e.key === "r" || e.key === "R") rotateSelected();
+      if (e.key === "Escape" && state.wiringFrom) cancelWiring();
+      if ((e.key === "Backspace" || e.key === "Delete") && state.selectedWireId) {
+        const snap = captureSnapshot();
+        state.wires = state.wires.filter(item => item.id !== state.selectedWireId);
+        state.selectedWireId = null;
+        updateSelectedBoxes();
+        pushHistory(snap);
+        persistAutoSave();
+        renderAll();
+      }
+    });
+
+    document.getElementById("toggleSimBtn").onclick = (e) => {
+      state.simRunning = !state.simRunning;
+      e.target.textContent = state.simRunning ? "⏹ Togli Tensione" : "▶ Dai Tensione 230V";
+      e.target.classList.toggle("active-sim", state.simRunning);
+      renderAll();
+    };
+
+    document.getElementById("verifyBtn").onclick = verifyCircuit;
+    document.getElementById("saveJsonBtn").onclick = exportJson;
+    document.getElementById("loadJsonBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      if (e.target.files[0]) importJsonFile(e.target.files[0]);
+      e.target.value = "";
+    };
+
+    document.getElementById("resetBoardBtn").onclick = () => {
+      const snap = captureSnapshot();
+      localStorage.removeItem(STORAGE_KEY);
+      state.instances = [];
+      state.wires = [];
+      state.selectedCompUid = null;
+      state.selectedWireId = null;
+      cancelWiring();
+      pushHistory(snap);
+      renderAll();
+    };
+
+    document.getElementById("studentName").oninput = persistAutoSave;
+    document.getElementById("studentClass").oninput = persistAutoSave;
+    window.onresize = () => { computeTerminalCoordinates(); renderWires(); };
+
+    let savedTheme = "dark";
+    try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+    applyTheme(savedTheme);
+
+    initCatalog();
+    initPalette();
+    loadAutoSave();
+    updateUndoRedoButtons();
+    renderAll();
+  </script>
+</body>
+</html>
