@@ -21,14 +21,15 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
-      --board-wrap-bg: #0d131f;
-      --board-bg: #ede5d6;
+      --board-wrap-bg: #090e18;
+      --board-bg: #ebe2d2;
       --board-border: #64748b;
-      --board-inset: #d6cbb8;
-      --board-dots: rgba(100, 92, 78, 0.32);
-      --board-grad-top: rgba(255, 255, 255, 0.38);
-      --board-grad-bot: rgba(186, 173, 150, 0.22);
-      --hint-card-bg: rgba(255, 252, 245, 0.95);
+      --board-inset: #cfc3ad;
+      --board-dots: rgba(92, 84, 70, 0.28);
+      --board-grid: rgba(100, 116, 139, 0.08);
+      --board-grad-top: rgba(255, 255, 255, 0.42);
+      --board-grad-bot: rgba(176, 162, 138, 0.26);
+      --hint-card-bg: rgba(255, 252, 245, 0.96);
       --hint-card-text: #1e293b;
       --selected-box-bg: #132238;
       --selected-box-border: #3b82f6;
@@ -58,13 +59,14 @@
       --ok: #15803d;
       --warn: #b45309;
       --err: #b91c1c;
-      --board-wrap-bg: #e8e3d8;
+      --board-wrap-bg: #e3ddd0;
       --board-bg: #f7f4ed;
       --board-border: #94a3b8;
-      --board-inset: #e2dbd0;
+      --board-inset: #dfd7c9;
       --board-dots: rgba(120, 113, 108, 0.22);
-      --board-grad-top: rgba(255, 255, 255, 0.55);
-      --board-grad-bot: rgba(214, 207, 194, 0.28);
+      --board-grid: rgba(100, 116, 139, 0.06);
+      --board-grad-top: rgba(255, 255, 255, 0.6);
+      --board-grad-bot: rgba(214, 207, 194, 0.3);
       --hint-card-bg: rgba(251, 250, 247, 0.96);
       --hint-card-text: #1e293b;
       --selected-box-bg: #e0f2fe;
@@ -122,7 +124,7 @@
       border-radius: 6px;
       font-size: 12px;
     }
-    .student-meta input { width: 120px; }
+    .student-meta input { width: 115px; }
     .search-input { width: 100%; }
     .search-input:focus, select:focus, input:focus { outline: none; border-color: var(--accent); }
 
@@ -146,14 +148,16 @@
     button.panel-active { background: var(--panel-active-bg); border-color: var(--accent); color: var(--panel-active-text); }
     button.danger { border-color: var(--danger-border); color: var(--danger-text); }
     button.danger:hover:not(:disabled) { background: var(--danger-hover); }
+    button.warn-soft { border-color: rgba(245, 158, 11, 0.55); color: var(--badge-warn); }
+    button.warn-soft:hover:not(:disabled) { background: rgba(245, 158, 11, 0.14); }
 
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 260px 1fr 315px;
+      grid-template-columns: 260px 1fr 325px;
       min-height: 0;
     }
-    .workspace.hide-left { grid-template-columns: 0px 1fr 315px; }
+    .workspace.hide-left { grid-template-columns: 0px 1fr 325px; }
     .workspace.hide-right { grid-template-columns: 260px 1fr 0px; }
     .workspace.hide-left.hide-right { grid-template-columns: 0px 1fr 0px; }
 
@@ -235,8 +239,48 @@
       position: relative;
       background: var(--board-wrap-bg);
       overflow: auto;
-      padding: 20px;
+      padding: 24px;
     }
+
+    .board-stage {
+      position: relative;
+      margin: 0 auto;
+      transform-origin: top left;
+    }
+
+    .board-hud {
+      position: sticky;
+      bottom: 4px;
+      left: 4px;
+      z-index: 24;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(6px);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      margin-top: 12px;
+    }
+    [data-theme="light"] .board-hud {
+      background: rgba(255, 252, 245, 0.92);
+      color: #1e293b;
+      border-color: rgba(2, 132, 199, 0.35);
+    }
+    .hud-pill {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+    }
+    .hud-sep { opacity: 0.4; }
 
     .floating-color-bar {
       position: sticky;
@@ -291,17 +335,18 @@
       position: relative;
       width: 1320px;
       height: 920px;
-      margin: 0 auto;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 4px solid var(--board-border);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35), inset 0 0 0 2px var(--board-inset);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.38), inset 0 0 0 2px var(--board-inset);
       overflow: hidden;
       background-color: var(--board-bg);
       background-image:
         radial-gradient(circle, var(--board-dots) 1.5px, transparent 1.8px),
+        linear-gradient(to right, var(--board-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--board-grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--board-grad-top), var(--board-grad-bot));
-      background-size: 20px 20px, 100% 100%;
-      background-position: 10px 10px, 0 0;
+      background-size: 20px 20px, 60px 60px, 60px 60px, 100% 100%;
+      background-position: 10px 10px, 0 0, 0 0, 0 0;
     }
 
     .empty-board-hint {
@@ -320,7 +365,7 @@
       border-radius: 10px;
       padding: 16px 22px;
       text-align: center;
-      max-width: 520px;
+      max-width: 540px;
       color: var(--hint-card-text);
       font-size: 12.5px;
       line-height: 1.55;
@@ -337,7 +382,7 @@
       z-index: 6;
     }
 
-    .wire-hit { pointer-events: stroke; cursor: pointer; stroke-width: 15; stroke: transparent; }
+    .wire-hit { pointer-events: stroke; cursor: pointer; stroke-width: 14; stroke: transparent; }
 
     .wire-live-flow {
       stroke-dasharray: 9 9;
@@ -361,16 +406,25 @@
       stroke: #ffffff;
       stroke-width: 2;
     }
-    .waypoint-handle:hover { r: 7.5; fill: #f59e0b; }
+    .waypoint-handle:hover { fill: #f59e0b; }
+
+    .waypoint-handle.active-wire-wp {
+      fill: #f59e0b;
+      stroke: #0f172a;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.95));
+    }
+    .waypoint-handle.active-wire-wp:hover { fill: #fde047; }
 
     .endpoint-handle {
       pointer-events: all;
       cursor: grab;
-      fill: #f97316;
+      fill: #38bdf8;
       stroke: #0f172a;
-      stroke-width: 2;
+      stroke-width: 2.2;
+      filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.85));
     }
-    .endpoint-handle:hover { r: 8.5; fill: #fde047; }
+    .endpoint-handle:hover { fill: #fde047; }
     .endpoint-handle:active { cursor: grabbing; }
 
     .comp-unit {
@@ -385,7 +439,12 @@
     }
     .comp-unit.structural-unit {
       z-index: 1;
-      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.18));
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.22));
+    }
+    .comp-unit.swap-candidate {
+      outline: 2.5px dashed #f59e0b;
+      outline-offset: 2px;
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85));
     }
     .comp-unit.selected {
       z-index: 5;
@@ -548,6 +607,7 @@
       border-radius: 4px;
       z-index: 4;
       letter-spacing: 0.3px;
+      touch-action: none;
     }
     .face-btn.on { background: #16a34a; border-color: #86efac; color: #fff; }
     .face-btn.off { background: #dc2626; border-color: #fca5a5; color: #fff; }
@@ -647,6 +707,17 @@
     .badge-ok { color: var(--badge-ok); font-weight: 700; }
     .badge-err { color: var(--badge-err); font-weight: 700; }
     .badge-warn { color: var(--badge-warn); font-weight: 700; }
+    .intent-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
     .fix-steps {
       margin-top: 6px;
@@ -657,7 +728,7 @@
       font-size: 11.5px;
       color: inherit;
     }
-    ul.check-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
+    ul.check-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
     .hint { font-size: 11px; color: var(--muted); line-height: 1.38; }
   </style>
 </head>
@@ -671,7 +742,7 @@
         <path d="M21 18L15 27H20.5L19 33L26 23.5H20.5L21 18Z" fill="#38bdf8"/>
       </svg>
       <div>
-        <h1>TTIM Lab — Simulatore Generale Impianti &amp; Quadri</h1>
+        <h1>TTIM Lab — Simulatore Generale Impianti & Quadri</h1>
         <span>Potenza/Comando 230V • Segnalazione 24V • Barra distribuzione L/N/PE • Canaline</span>
       </div>
     </div>
@@ -691,7 +762,8 @@
       <button id="verifyBtn">✔ Verifica</button>
       <button id="saveJsonBtn">💾 Salva</button>
       <button id="loadJsonBtn">📂 Carica</button>
-      <button id="resetBoardBtn" class="danger">↺ Reset</button>
+      <button id="resetWiresBtn" class="warn-soft" title="Elimina solo tutti i cavi mantenendo i componenti">🔌 Reset Cavi</button>
+      <button id="resetBoardBtn" class="danger" title="Svuota completamente il quadro">↺ Reset</button>
       <input id="fileInput" type="file" accept=".json,application/json" hidden />
     </div>
   </header>
@@ -703,9 +775,10 @@
         <div class="selected-box">
           <div id="selectedLabel" class="catalog-name">Nessun elemento selezionato</div>
           <div class="selected-btns">
-            <button id="rotateBtn" disabled>↻ Ruota 90° (R)</button>
+            <button id="rotateBtn" disabled title="Ruota di 90° (R)">↻ Ruota 90°</button>
+            <button id="duplicateBtn" disabled title="Duplica elemento (Ctrl+D)">⧉ Duplica</button>
             <button id="renameBtn" disabled>✎ Rinomina</button>
-            <button id="deleteCompBtn" class="danger" style="grid-column: span 2;" disabled>✕ Rimuovi dal pannello</button>
+            <button id="deleteCompBtn" class="danger" disabled title="Elimina elemento (Canc)">✕ Rimuovi</button>
           </div>
         </div>
       </div>
@@ -718,12 +791,13 @@
       <div id="catalogGroups" style="display:flex; flex-direction:column; gap:8px;"></div>
     </section>
 
-    <main class="board-wrap">
+    <main id="boardWrap" class="board-wrap">
       <div id="floatingColorBar" class="floating-color-bar">
         <span style="font-size:11px; font-weight:700; color:var(--muted);">Colore cavo:</span>
         <div id="miniColorPalette" style="display:flex; gap:6px;"></div>
-        <button id="miniRotateBtn" style="padding:3px 7px; font-size:11px;">↻ Ruota (R)</button>
-        <button id="miniDeleteBtn" class="danger" style="padding:3px 7px; font-size:11px;">✕ Elimina</button>
+        <button id="miniDuplicateBtn" style="padding:3px 7px; font-size:11px;" title="Duplica (Ctrl+D)">⧉ Duplica</button>
+        <button id="miniRotateBtn" style="padding:3px 7px; font-size:11px;" title="Ruota (R)">↻ Ruota</button>
+        <button id="miniDeleteBtn" class="danger" style="padding:3px 7px; font-size:11px;" title="Elimina (Canc)">✕ Elimina</button>
       </div>
 
       <div id="faultBanner" class="fault-banner">
@@ -734,20 +808,39 @@
         <button id="closeFaultBannerBtn" class="fault-banner-close">✕ Chiudi</button>
       </div>
 
-      <div id="board" class="board">
-        <div id="emptyBoardHint" class="empty-board-hint">
-          <div class="empty-board-card">
-            Inizia predisponendo <b>Guide DIN</b> e <b>Canaline</b>, oppure clicca <b>+ Layout Base Canaline &amp; DIN</b> a destra.<br>
-            Ricorda: la <b>Colonnina 3 Colori</b> lavora a <b>24V</b> tramite l'<b>Alimentatore 230V→24V</b>.
+      <div id="boardStage" class="board-stage">
+        <div id="board" class="board">
+          <div id="emptyBoardHint" class="empty-board-hint">
+            <div class="empty-board-card">
+              Inizia predisponendo <b>Guide DIN</b> e <b>Canaline</b>, oppure clicca <b>+ Layout Base Canaline & DIN</b> a destra.<br>
+              Usa la <b>rotella del mouse</b> per fare zoom sul dettaglio e trascina un componente verso un altro su barra DIN per <b>scambiarli di posto</b>.
+            </div>
           </div>
+          <svg id="wiresSvg" class="wires"></svg>
         </div>
-        <svg id="wiresSvg" class="wires"></svg>
+      </div>
+
+      <div id="boardHud" class="board-hud">
+        <span class="hud-pill" id="zoomReadout">Zoom 100%</span>
+        <button id="zoomOutBtn" style="padding:2px 6px; font-size:11px;" title="Riduci zoom">−</button>
+        <button id="zoomResetBtn" style="padding:2px 6px; font-size:11px;" title="Ripristina zoom 100%">100%</button>
+        <button id="zoomInBtn" style="padding:2px 6px; font-size:11px;" title="Aumenta zoom">+</button>
+        <span class="hud-sep">|</span>
+        <span><b>Rotella:</b> Zoom</span>
+        <span class="hud-sep">•</span>
+        <span><b>Cavo selezionato:</b> Angoli in 1° piano</span>
+        <span class="hud-sep">•</span>
+        <span><b>Ctrl+D:</b> Duplica</span>
+        <span class="hud-sep">•</span>
+        <span><b>Canc:</b> Elimina</span>
+        <span class="hud-sep">•</span>
+        <span><b>R:</b> Ruota</span>
       </div>
     </main>
 
     <aside>
       <div class="card">
-        <div class="section-title">Layout Quadro &amp; Dimensioni</div>
+        <div class="section-title">Layout Quadro & Dimensioni</div>
         <div class="board-tools">
           <label>
             Dimensione Quadro
@@ -767,15 +860,15 @@
             </select>
           </label>
         </div>
-        <button id="addStarterLayoutBtn" style="width:100%; margin-top:8px;">📐 + Layout Base Canaline &amp; DIN</button>
+        <button id="addStarterLayoutBtn" style="width:100%; margin-top:8px;">📐 + Layout Base Canaline & DIN</button>
       </div>
 
       <div class="card">
         <div class="section-title">Palette Conduttori</div>
         <div class="color-grid" id="colorPalette"></div>
         <p class="hint" style="margin-top:8px;">
-          • Clicca il 1° morsetto, passa <b>dentro una canalina</b> (clicca per fissare l'angolo) e chiudi sul 2° morsetto.<br>
-          • Regola reale: <b>max 2 fili per morsetto</b>. Colonnina 3 colori alimentata a <b>24V</b>.
+          • Seleziona un cavo per portare i suoi <b>pallini angolari in primo piano</b> e spostarli anche in canaline affollate.<br>
+          • <b>Rotella mouse:</b> zoom • <b>Ctrl+D:</b> duplica • <b>Canc:</b> elimina.
         </p>
 
         <div id="wireEditBox" class="wire-edit-box">
@@ -788,13 +881,14 @@
       </div>
 
       <div class="card">
-        <div class="section-title">Stato &amp; Diagnostica Guidata</div>
+        <div class="section-title">Stato & Diagnostica Guidata</div>
         <div id="liveStatus" class="status-line">Impianto non alimentato.</div>
+        <div id="intentBox" class="status-line"></div>
         <div id="faultBox" class="status-line"></div>
       </div>
 
       <div class="card">
-        <div class="section-title">Verifica &amp; Ragionamento</div>
+        <div class="section-title">Verifica & Ragionamento</div>
         <div id="verifySummary" class="status-line">Premi "Verifica" per controllare i collegamenti e la logica.</div>
         <ul id="verifyList" class="check-list"></ul>
       </div>
@@ -808,7 +902,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "ttim_lab_general_v14";
+    const STORAGE_KEY = "ttim_lab_general_v18";
     const THEME_KEY = "ttim_lab_theme_v1";
 
     const WIRE_COLORS = [
@@ -831,6 +925,36 @@
       { id: "utenze", label: "Motori, Luci, Spie 24V & Prese", open: true }
     ];
 
+    let activeMomentaryRelease = null;
+
+    function renderDuctSvg(w, h) {
+      const slotSpacing = 12;
+      const slotCount = Math.max(2, Math.floor((w - 24) / slotSpacing));
+      const startX = Math.round((w - (slotCount - 1) * slotSpacing) / 2);
+      let topSlots = "";
+      let botSlots = "";
+      for (let i = 0; i < slotCount; i++) {
+        const sx = startX + i * slotSpacing - 3;
+        topSlots += `<rect x="${sx}" y="3" width="6" height="4" rx="1.2" fill="#475569" opacity="0.65"/>`;
+        botSlots += `<rect x="${sx}" y="${h - 7}" width="6" height="4" rx="1.2" fill="#475569" opacity="0.65"/>`;
+      }
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <linearGradient id="ductBody_${w}_${h}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="50%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="5" fill="url(#ductBody_${w}_${h})" stroke="#475569" stroke-width="1.6"/>
+          <rect x="8" y="9" width="${Math.max(16, w - 16)}" height="${Math.max(10, h - 18)}" rx="3" fill="#64748b" fill-opacity="0.22" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+          ${topSlots}
+          ${botSlots}
+        </svg>
+      `;
+    }
+
     const COMPONENT_REGISTRY = {
       duct_long: {
         type: "duct_long",
@@ -841,24 +965,13 @@
         widening: true,
         hideBadge: true,
         shortLabel: "Canalina Lunga",
-        kindLabel: "Canalina Portacavi Forata",
+        kindLabel: "Canalina Portacavi Scanalata RAL 7035",
         name: "Canalina Cablaggio (Allungabile e Allargabile)",
         desc: "Bordi alle estremità: allunga/accorcia. Bordi sui lati lunghi: allarga/restringi (sia orizzontale che verticale).",
         width: 380,
         height: 40,
         terminals: [],
-        renderSvg: (inst) => {
-          const w = inst.customWidth || 380;
-          const h = inst.customHeight || 40;
-          return `
-            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-              <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
-              <line x1="6" y1="6" x2="${w - 6}" y2="6" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
-              <line x1="6" y1="${h - 6}" x2="${w - 6}" y2="${h - 6}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
-              <rect x="10" y="10" width="${Math.max(20, w - 20)}" height="${Math.max(12, h - 20)}" rx="2" fill="#e2e8f0" opacity="0.55"/>
-            </svg>
-          `;
-        }
+        renderSvg: (inst) => renderDuctSvg(inst.customWidth || 380, inst.customHeight || 40)
       },
 
       duct_short: {
@@ -870,24 +983,13 @@
         widening: true,
         hideBadge: true,
         shortLabel: "Canalina Corta",
-        kindLabel: "Canalina Portacavi Forata",
+        kindLabel: "Canalina Portacavi Scanalata RAL 7035",
         name: "Canalina Corta (Allungabile e Allargabile)",
         desc: "Bordi alle estremità: allunga/accorcia. Bordi sui lati lunghi: allarga/restringi (sia orizzontale che verticale).",
         width: 200,
         height: 40,
         terminals: [],
-        renderSvg: (inst) => {
-          const w = inst.customWidth || 200;
-          const h = inst.customHeight || 40;
-          return `
-            <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-              <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.6"/>
-              <line x1="6" y1="6" x2="${w - 6}" y2="6" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
-              <line x1="6" y1="${h - 6}" x2="${w - 6}" y2="${h - 6}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 5"/>
-              <rect x="10" y="10" width="${Math.max(20, w - 20)}" height="${Math.max(12, h - 20)}" rx="2" fill="#e2e8f0" opacity="0.55"/>
-            </svg>
-          `;
-        }
+        renderSvg: (inst) => renderDuctSvg(inst.customWidth || 200, inst.customHeight || 40)
       },
 
       din_bar: {
@@ -998,7 +1100,7 @@
         shortLabel: "Differenziale 2P",
         kindLabel: "Protezione Differenziale (ID)",
         name: "Differenziale 2P (ID)",
-        desc: "Protegge le persone dai contatti indiretti aprendo il circuito in caso di dispersione verso terra.",
+        desc: "Protegge le persone dai contatti indiretti aprendo il circuito in caso di dispersione verso terra. Usa 'T' per la prova differenziale.",
         width: 140,
         height: 210,
         terminals: [
@@ -1009,7 +1111,7 @@
         ],
         controls: (inst) => [
           { id: "toggle", x: 70, y: 112, label: inst.closed ? "I • ON" : "0 • OFF", cls: inst.closed ? "on" : "off" },
-          { id: "test", x: 108, y: 74, label: "T", cls: "test", title: "Pulsante Test differenziale" }
+          { id: "test", x: 108, y: 74, label: "T", cls: "test", title: "Pulsante Test differenziale (con 230V attiva)" }
         ],
         onControl: (inst, ctrlId, helpers) => {
           if (ctrlId === "toggle") {
@@ -1262,7 +1364,7 @@
         shortLabel: "Pulsante NA",
         kindLabel: "Comando a Impulso (Normalmente Aperto)",
         name: "Pulsante NA + PE",
-        desc: "Chiude il contatto quando premuto. Con autoritenuta (13–14), quando lo rilasci il teleruttore resta eccitato.",
+        desc: "Chiude il contatto solo finché lo tieni premuto (ritorno a molla). Con autoritenuta (13–14), quando lo rilasci il teleruttore resta eccitato.",
         width: 132,
         height: 165,
         terminals: [
@@ -1271,10 +1373,13 @@
           { port: "PE", label: "Terra PE", x: 100, y: 24 }
         ],
         controls: (inst) => [
-          { id: "press", x: 66, y: 102, label: inst.closed ? "PREMUTO" : "RIPOSO", cls: inst.closed ? "on" : "off", title: "Premi/rilascia pulsante NA" }
+          { id: "press", momentary: true, x: 66, y: 102, label: inst.closed ? "PREMUTO" : "RIPOSO", cls: inst.closed ? "on" : "off", title: "Tieni premuto per chiudere il contatto NA (rilascio automatico)" }
         ],
-        onControl: (inst, ctrlId) => {
-          if (ctrlId === "press") inst.closed = !inst.closed;
+        onPressStart: (inst, ctrlId) => {
+          if (ctrlId === "press") inst.closed = true;
+        },
+        onPressEnd: (inst, ctrlId) => {
+          if (ctrlId === "press") inst.closed = false;
         },
         renderSvg: (inst) => `
           <svg width="132" height="165" viewBox="0 0 132 165">
@@ -1298,7 +1403,7 @@
         shortLabel: "Pulsante NC",
         kindLabel: "Comando di Arresto / Apertura (NC)",
         name: "Pulsante NC + PE",
-        desc: "Resta chiuso a riposo e apre il circuito quando viene premuto (es. arresto di marcia), con Terra (PE).",
+        desc: "Resta chiuso a riposo e apre il circuito solo finché lo tieni premuto (ritorno a molla), con Terra (PE).",
         width: 132,
         height: 165,
         terminals: [
@@ -1309,11 +1414,14 @@
         controls: (inst) => {
           const isClosed = !inst.opened;
           return [
-            { id: "press_nc", x: 66, y: 102, label: isClosed ? "CHIUSO" : "APERTO", cls: isClosed ? "on" : "off", title: "Premi per aprire il contatto NC" }
+            { id: "press_nc", momentary: true, x: 66, y: 102, label: isClosed ? "CHIUSO" : "APERTO", cls: isClosed ? "on" : "off", title: "Tieni premuto per aprire il contatto NC (rilascio automatico)" }
           ];
         },
-        onControl: (inst, ctrlId) => {
-          if (ctrlId === "press_nc") inst.opened = !inst.opened;
+        onPressStart: (inst, ctrlId) => {
+          if (ctrlId === "press_nc") inst.opened = true;
+        },
+        onPressEnd: (inst, ctrlId) => {
+          if (ctrlId === "press_nc") inst.opened = false;
         },
         renderSvg: (inst) => {
           const isClosed = !inst.opened;
@@ -1770,6 +1878,83 @@
       };
     }
 
+    function layoutDinComponents(dinUid, orderedUids = null) {
+      const din = state.instances.find(i => i.uid === dinUid);
+      if (!din) return true;
+      const b = getDinBounds(din);
+      const mounted = state.instances.filter(i => i.mountedDinUid === dinUid);
+      if (!mounted.length) return true;
+
+      let sorted;
+      if (Array.isArray(orderedUids)) {
+        const orderMap = new Map(orderedUids.map((uid, idx) => [uid, idx]));
+        sorted = [...mounted].sort((a, bComp) => {
+          const ia = orderMap.has(a.uid) ? orderMap.get(a.uid) : 999;
+          const ib = orderMap.has(bComp.uid) ? orderMap.get(bComp.uid) : 999;
+          return ia - ib;
+        });
+      } else {
+        sorted = [...mounted].sort((a, bComp) => {
+          const ma = getCompDinMetrics(a);
+          const mb = getCompDinMetrics(bComp);
+          const ca = b.vertical ? a.y + (ma.baseH * state.compScale) / 2 : a.x + (ma.baseW * state.compScale) / 2;
+          const cb = b.vertical ? bComp.y + (mb.baseH * state.compScale) / 2 : bComp.x + (mb.baseW * state.compScale) / 2;
+          return ca - cb;
+        });
+      }
+
+      const gap = 6;
+      const totalNeeded = sorted.reduce((acc, item, idx) => {
+        const m = getCompDinMetrics(item);
+        return acc + m.alongLen + (idx > 0 ? gap : 0);
+      }, 0);
+      const usableLen = b.end - b.start - 16;
+      if (totalNeeded > usableLen) return false;
+
+      let cursor = b.start + 8;
+      sorted.forEach(item => {
+        const m = getCompDinMetrics(item);
+        const centerAlong = cursor + m.alongLen / 2;
+        const cx = b.vertical ? b.centerCross : centerAlong;
+        const cy = b.vertical ? centerAlong : b.centerCross;
+        item.x = Math.round(cx - (m.baseW * state.compScale) / 2);
+        item.y = Math.round(cy - (m.baseH * state.compScale) / 2);
+        cursor += m.alongLen + gap;
+      });
+      return true;
+    }
+
+    function swapDinComponents(dragInst, targetInst) {
+      if (!dragInst || !targetInst || dragInst.uid === targetInst.uid) return false;
+      const dinUid = targetInst.mountedDinUid || dragInst.mountedDinUid;
+      if (!dinUid) return false;
+
+      const din = state.instances.find(i => i.uid === dinUid);
+      if (!din) return false;
+      const b = getDinBounds(din);
+
+      const allOnDin = state.instances
+        .filter(i => i.mountedDinUid === dinUid || i.uid === dragInst.uid)
+        .filter((v, idx, arr) => arr.findIndex(x => x.uid === v.uid) === idx)
+        .sort((a, bComp) => {
+          const ma = getCompDinMetrics(a);
+          const mb = getCompDinMetrics(bComp);
+          const ca = b.vertical ? a.y + (ma.baseH * state.compScale) / 2 : a.x + (ma.baseW * state.compScale) / 2;
+          const cb = b.vertical ? bComp.y + (mb.baseH * state.compScale) / 2 : bComp.x + (mb.baseW * state.compScale) / 2;
+          return ca - cb;
+        });
+
+      const uids = allOnDin.map(i => i.uid);
+      const idxA = uids.indexOf(dragInst.uid);
+      const idxB = uids.indexOf(targetInst.uid);
+      if (idxA === -1 || idxB === -1) return false;
+
+      dragInst.mountedDinUid = dinUid;
+      targetInst.mountedDinUid = dinUid;
+      [uids[idxA], uids[idxB]] = [uids[idxB], uids[idxA]];
+      return layoutDinComponents(dinUid, uids);
+    }
+
     function trySnapToDin(inst, desiredCenterX, desiredCenterY, preferredDinUid = null) {
       const spec = COMPONENT_REGISTRY[inst.type];
       if (!spec.requiresDin) {
@@ -1862,28 +2047,98 @@
       };
     }
 
-    function isPointInsideAnyDuct(pt) {
+    function getDuctEntries() {
       const ducts = state.instances.filter(i => COMPONENT_REGISTRY[i.type]?.isDuct);
-      const margin = 12;
-      for (const d of ducts) {
+      const pad = 3;
+      return ducts.map(d => {
         const len = getUnitWidth(d) * state.compScale;
         const thick = getUnitHeight(d) * state.compScale;
         const rot = ((d.rotation % 360) + 360) % 360;
+        let x1, y1, x2, y2;
         if (rot === 90) {
-          if (pt.x >= d.x - thick - margin && pt.x <= d.x + margin &&
-              pt.y >= d.y - margin && pt.y <= d.y + len + margin) return true;
+          x1 = d.x - thick; y1 = d.y; x2 = d.x; y2 = d.y + len;
         } else if (rot === 270) {
-          if (pt.x >= d.x - margin && pt.x <= d.x + thick + margin &&
-              pt.y >= d.y - len - margin && pt.y <= d.y + margin) return true;
+          x1 = d.x; y1 = d.y - len; x2 = d.x + thick; y2 = d.y;
         } else if (rot === 180) {
-          if (pt.x >= d.x - len - margin && pt.x <= d.x + margin &&
-              pt.y >= d.y - thick - margin && pt.y <= d.y + margin) return true;
+          x1 = d.x - len; y1 = d.y - thick; x2 = d.x; y2 = d.y;
         } else {
-          if (pt.x >= d.x - margin && pt.x <= d.x + len + margin &&
-              pt.y >= d.y - margin && pt.y <= d.y + thick + margin) return true;
+          x1 = d.x; y1 = d.y; x2 = d.x + len; y2 = d.y + thick;
+        }
+        const minX = Math.min(x1, x2);
+        const maxX = Math.max(x1, x2);
+        const minY = Math.min(y1, y2);
+        const maxY = Math.max(y1, y2);
+        const isVertical = (maxY - minY) > (maxX - minX);
+        return {
+          uid: d.uid,
+          isVertical,
+          centerX: (minX + maxX) / 2,
+          centerY: (minY + maxY) / 2,
+          minX: minX - pad,
+          maxX: maxX + pad,
+          minY: minY - pad,
+          maxY: maxY + pad
+        };
+      });
+    }
+
+    function getComponentObstacles() {
+      const obstacles = [];
+      for (const inst of state.instances) {
+        const spec = COMPONENT_REGISTRY[inst.type];
+        if (!spec || spec.structural) continue;
+        const w = getUnitWidth(inst) * state.compScale;
+        const h = getUnitHeight(inst) * state.compScale;
+        const rot = ((inst.rotation % 360) + 360) % 360;
+        let x1 = inst.x, y1 = inst.y, x2 = inst.x + w, y2 = inst.y + h;
+        if (spec.requiresDin) {
+          const cx = inst.x + w / 2;
+          const cy = inst.y + h / 2;
+          const rw = (rot === 90 || rot === 270) ? h : w;
+          const rh = (rot === 90 || rot === 270) ? w : h;
+          x1 = cx - rw / 2;
+          y1 = cy - rh / 2;
+          x2 = cx + rw / 2;
+          y2 = cy + rh / 2;
+        }
+        obstacles.push({
+          uid: inst.uid,
+          label: inst.label || spec.shortLabel,
+          minX: Math.min(x1, x2),
+          maxX: Math.max(x1, x2),
+          minY: Math.min(y1, y2),
+          maxY: Math.max(y1, y2)
+        });
+      }
+      return obstacles;
+    }
+
+    function isPointInsideDuctRects(pt, ductRects, extraPad = 0) {
+      for (const r of ductRects) {
+        if (
+          pt.x >= r.minX - extraPad &&
+          pt.x <= r.maxX + extraPad &&
+          pt.y >= r.minY - extraPad &&
+          pt.y <= r.maxY + extraPad
+        ) {
+          return true;
         }
       }
       return false;
+    }
+
+    function isPointInsideComponentArea(pt, obstacles, insetPad = -4) {
+      for (const box of obstacles) {
+        if (
+          pt.x > box.minX - insetPad &&
+          pt.x < box.maxX + insetPad &&
+          pt.y > box.minY - insetPad &&
+          pt.y < box.maxY + insetPad
+        ) {
+          return box;
+        }
+      }
+      return null;
     }
 
     function wireUsesDuct(p1, waypoints, p2) {
@@ -1894,28 +2149,231 @@
           reason: "Non hai ancora inserito alcuna <b>Canalina</b> sul pannello: i cavi non possono restare volanti. Inserisci una Canalina dalla libreria (o usa <b>+ Layout Base Canaline & DIN</b>) e fai passare lì il filo."
         };
       }
+      if (!p1 || !p2) return { ok: true };
 
+      const ductRects = getDuctEntries();
+      const obstacles = getComponentObstacles();
       const pts = [p1, ...(waypoints || []), p2];
-      for (let i = 1; i < pts.length - 1; i++) {
-        if (isPointInsideAnyDuct(pts[i])) return { ok: true };
-      }
+
+      const terminalGracePx = 82;
+      const edgeTolerancePx = 15;
+      let offDuctStreakPx = 0;
 
       for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        const steps = 16;
-        for (let s = 1; s < steps; s++) {
-          const sample = {
-            x: a.x + ((b.x - a.x) * s) / steps,
-            y: a.y + ((b.y - a.y) * s) / steps
+        const a = pts[i];
+        const b = pts[i + 1];
+        const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+        const stepSize = 6;
+        const steps = Math.max(2, Math.ceil(segLen / stepSize));
+        const actualStep = segLen / steps;
+
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          const pt = {
+            x: a.x + (b.x - a.x) * t,
+            y: a.y + (b.y - a.y) * t
           };
-          if (isPointInsideAnyDuct(sample)) return { ok: true };
+
+          const distFromP1 = Math.hypot(pt.x - p1.x, pt.y - p1.y);
+          const distFromP2 = Math.hypot(pt.x - p2.x, pt.y - p2.y);
+          const nearTerminal = distFromP1 <= terminalGracePx || distFromP2 <= terminalGracePx;
+
+          if (!nearTerminal) {
+            const hitComp = isPointInsideComponentArea(pt, obstacles, -4);
+            if (hitComp) {
+              return {
+                ok: false,
+                reason: `Il cavo attraversa l'area occupata da <b>${hitComp.label}</b>: fai scorrere il filo nelle <b>canaline</b> attorno al componente.`
+              };
+            }
+          }
+
+          if (nearTerminal) {
+            offDuctStreakPx = 0;
+            continue;
+          }
+
+          const supported = isPointInsideDuctRects(pt, ductRects, edgeTolerancePx);
+          if (supported) {
+            offDuctStreakPx = 0;
+          } else {
+            offDuctStreakPx += actualStep;
+            if (offDuctStreakPx > 26) {
+              return {
+                ok: false,
+                reason: "<b>Collegamento fuori canalina non consentito:</b> dopo i primi 4 puntini (80 px) dal morsetto, il cavo deve scorrere dentro una <b>canalina</b> senza tagliare il pannello."
+              };
+            }
+          }
         }
       }
 
-      return {
-        ok: false,
-        reason: "<b>Cavo volante non consentito:</b> i conduttori non possono attraversare il pannello liberi. Durante il collegamento clicca <b>dentro una canalina</b> per creare l'angolo e incanalare il cavo."
-      };
+      return { ok: true };
+    }
+
+    // =========================================================================
+    // RICONOSCIMENTO INTENTO CIRCUITO + STEP GUIDATI MIRATI
+    // =========================================================================
+    function analyzeCircuitIntentAndErrors() {
+      const insts = state.instances.filter(i => !COMPONENT_REGISTRY[i.type]?.structural);
+      const wires = state.wires;
+
+      const wiredTermSet = new Set();
+      wires.forEach(w => {
+        wiredTermSet.add(w.from);
+        wiredTermSet.add(w.to);
+      });
+
+      const hasType = (t) => insts.some(i => i.type === t);
+      const getByType = (t) => insts.filter(i => i.type === t);
+
+      const intents = [];
+      const has24vChain = hasType("psu_24v") || hasType("beacon_3c");
+      const hasMotorStarter = (hasType("push_na") || hasType("push_nc")) && (hasType("contactor_230") || hasType("relay_230"));
+      const hasReverser = hasType("reverser_1p");
+      const hasDiverter = hasType("diverter_1p");
+      const hasInterruptedLight = hasType("switch_1p") && hasType("lamp_230");
+
+      if (hasInterruptedLight) {
+        intents.push({
+          id: "interrupted_light",
+          title: "Punto luce su 1 punto (Interrotto)",
+          stepHint: "Step: L → Diff. → MT → Interruttore (L) → Ritorno (1) → Lampada (L); Neutro a valle MT → Lampada (N)."
+        });
+      }
+      if (hasReverser) {
+        intents.push({
+          id: "invertita_3p",
+          title: "Comando luce su 3 punti (Invertita)",
+          stepHint: "Step: Fase a valle MT → Dev1 (L); navette 1 e 2 di Dev1 → Invertitore (IN1, IN2); uscite 1' e 2' → Dev2 (1, 2); Dev2 (L) → Lampada (L)."
+        });
+      } else if (hasDiverter) {
+        intents.push({
+          id: "deviata_2p",
+          title: "Comando luce su 2 punti (Deviata)",
+          stepHint: "Step: Fase a valle MT → Dev1 (L); navette 1↔1 e 2↔2 tra Dev1 e Dev2; Dev2 (L) → Lampada (L)."
+        });
+      }
+      if (hasMotorStarter) {
+        intents.push({
+          id: "motor_starter",
+          title: hasType("contactor_230")
+            ? "Avviamento con Teleruttore + Autoritenuta"
+            : "Comando con Relè ausiliario",
+          stepHint: "Step: Fase di comando → NC (arresto) → NA (marcia) → Bobina A1; metti in parallelo al NA il contatto NO (13–14) per l'autoritenuta."
+        });
+      }
+      if (has24vChain) {
+        intents.push({
+          id: "signal_24v",
+          title: "Segnalazione 24V (Alimentatore + Colonnina)",
+          stepHint: "Step: alimenta L_IN / N_IN dell'Alimentatore 24V a valle delle protezioni, poi porta 24V+ e 24V- alla Colonnina."
+        });
+      }
+      if (!intents.length && insts.length > 0) {
+        intents.push({
+          id: "generic",
+          title: "Composizione quadro in corso",
+          stepHint: "Step: parti da Rete 230V → Differenziale 2P → Magnetotermico 1P+N, poi collega il ramo di comando e il Neutro al carico."
+        });
+      }
+
+      const clues = [];
+
+      insts.forEach(inst => {
+        const spec = COMPONENT_REGISTRY[inst.type];
+        if (!spec || !spec.terminals || !spec.terminals.length) return;
+        const connectedCount = spec.terminals.filter(t => wiredTermSet.has(`${inst.uid}:${t.port}`)).length;
+        if (connectedCount === 0) {
+          clues.push({
+            level: 1,
+            title: `Scollegato: ${inst.label || spec.shortLabel}`,
+            hint: `Collega ${inst.label || spec.shortLabel} nel punto previsto dal circuito (${intents[0].stepHint}).`
+          });
+        } else if (inst.type === "lamp_230" && connectedCount === 1) {
+          const singleTerm = spec.terminals.find(t => wiredTermSet.has(`${inst.uid}:${t.port}`));
+          clues.push({
+            level: 2,
+            title: `Punto luce con un solo filo (${singleTerm?.label || ""})`,
+            hint: `Manca il secondo conduttore per chiudere il circuito a 230V (Fase di ritorno sul morsetto L oppure Neutro protetto su N).`
+          });
+        }
+      });
+
+      if (hasInterruptedLight) {
+        const lamps = getByType("lamp_230");
+        const alims = getByType("alim_230");
+        const direct230ToLamp = wires.some(w => {
+          const [u1, p1] = w.from.split(":");
+          const [u2, p2] = w.to.split(":");
+          const isAlimL = alims.some(a => a.uid === u1) && p1 === "L";
+          const isAlimL2 = alims.some(a => a.uid === u2) && p2 === "L";
+          const isLampL = lamps.some(l => l.uid === u1) && p1 === "L";
+          const isLampL2 = lamps.some(l => l.uid === u2) && p2 === "L";
+          return (isAlimL && isLampL2) || (isAlimL2 && isLampL);
+        });
+        if (direct230ToLamp) {
+          clues.push({
+            level: 2,
+            title: "Fase diretta sul Punto Luce",
+            hint: `Porta prima la Fase all'Interruttore 1P (morsetto L) e collega il ritorno (1) al Punto Luce (L).`
+          });
+        }
+      }
+
+      if (hasType("contactor_230") && hasType("push_na")) {
+        getByType("contactor_230").forEach(km => {
+          const has13 = wiredTermSet.has(`${km.uid}:13_NO`);
+          const has14 = wiredTermSet.has(`${km.uid}:14_NO`);
+          if (!has13 || !has14) {
+            clues.push({
+              level: 2,
+              title: `Autoritenuta 13–14 incompleta su ${km.label || "Teleruttore"}`,
+              hint: `Collega 13_NO e 14_NO in parallelo al pulsante NA così la bobina A1 resta alimentata dopo il rilascio.`
+            });
+          }
+        });
+      }
+
+      if (has24vChain) {
+        const psus = getByType("psu_24v");
+        const beacons = getByType("beacon_3c");
+        if (beacons.length && !psus.length) {
+          clues.push({
+            level: 1,
+            title: "Manca Alimentatore 230V → 24V",
+            hint: `Inserisci un Alimentatore 230V → 24V tra la linea 230V e la Colonnina.`
+          });
+        }
+      }
+
+      return { intents, clues };
+    }
+
+    function renderIntentDiagnosticBox() {
+      const intentBox = document.getElementById("intentBox");
+      if (!intentBox) return;
+
+      const insts = state.instances.filter(i => !COMPONENT_REGISTRY[i.type]?.structural);
+      if (!insts.length) {
+        intentBox.innerHTML = "";
+        return;
+      }
+
+      const { intents, clues } = analyzeCircuitIntentAndErrors();
+      const topIntent = intents[0];
+      let html =
+        `<div><b>Circuito:</b> <span class="intent-pill">${topIntent.title}</span></div>` +
+        `<div class="hint" style="margin-top:4px;">${topIntent.stepHint}</div>`;
+
+      if (clues.length) {
+        const firstClue = clues[0];
+        html += `<div style="margin-top:6px;"><span class="badge-warn">▸ Prossimo passo:</span> <b>${firstClue.title}</b><br><span class="hint">${firstClue.hint}</span></div>`;
+      } else if (state.wires.length > 0) {
+        html += `<div style="margin-top:5px;" class="hint"><span class="badge-ok">✔</span> Cablaggio coerente con lo schema individuato. Premi <b>Dai Tensione 230V</b> o <b>Verifica</b>.</div>`;
+      }
+
+      intentBox.innerHTML = html;
     }
 
     function showBannerMessage(title, detail, isInfo = false) {
@@ -1966,23 +2424,20 @@
     function buildGuidedFixSteps(faultType, path, hasAnyBreaker) {
       const steps = [];
       if (!path || path.length < 2) {
-        return ["Togli tensione, osserva quali morsetti sono collegati insieme e chiediti dove Fase e Neutro (o Terra) si incontrano senza carico."];
+        return ["Togli tensione e controlla dove Fase e Neutro (o Terra) si collegano senza carico."];
       }
       const firstNode = formatNodeItalian(path[0]);
       const lastNode = formatNodeItalian(path[path.length - 1]);
 
       if (faultType === "short") {
-        steps.push("Togli tensione per lavorare in sicurezza.");
-        steps.push(`Segui il percorso da ${firstNode} fino a ${lastNode}: in un circuito sano la Fase non può arrivare direttamente sul Neutro senza attraversare un carico.`);
-        steps.push("Individua quale filo mette in comunicazione diretta il ramo di Fase con il ramo di Neutro, spostalo sul morsetto giusto o rimuovilo.");
-        if (hasAnyBreaker) {
-          steps.push("Dopo aver corretto, riarma le protezioni scattate e ridai tensione.");
-        }
+        steps.push("Togli tensione.");
+        steps.push(`Controlla il percorso tra ${firstNode} e ${lastNode}: la Fase non può arrivare sul Neutro saltando il carico.`);
+        steps.push("Sposta o rimuovi il collegamento che unisce Fase e Neutro.");
+        if (hasAnyBreaker) steps.push("Riarma le protezioni e ridai tensione.");
       } else {
-        steps.push("Togli tensione prima di intervenire.");
-        steps.push(`Verifica il tratto tra ${firstNode} e ${lastNode}: la Fase è finita sul conduttore di Terra (PE).`);
-        steps.push("Chiediti quale conduttore è stato collegato per errore su <b>PE</b> e spostalo sul morsetto corretto.");
-        steps.push("Riattiva l'eventuale Differenziale e riprova.");
+        steps.push("Togli tensione.");
+        steps.push(`Controlla il percorso tra ${firstNode} e ${lastNode}: la Fase è collegata verso Terra (PE).`);
+        steps.push("Sposta il conduttore di Fase sul morsetto corretto e riattiva il Differenziale.");
       }
       return steps;
     }
@@ -1994,12 +2449,15 @@
       selectedColor: WIRE_COLORS[0].hex,
       selectedCompUid: null,
       selectedWireId: null,
+      swapCandidateUid: null,
       wiringFrom: null,
       waypoints: [],
       pointerPos: null,
       reattachPreview: null,
       simRunning: false,
       compScale: 1,
+      zoomLevel: 1,
+      spacePanning: false,
       hideLeft: false,
       hideRight: false,
       instances: [],
@@ -2025,9 +2483,56 @@
       }
     };
 
+    const boardWrapEl = document.getElementById("boardWrap");
+    const boardStageEl = document.getElementById("boardStage");
     const boardEl = document.getElementById("board");
     const wiresSvg = document.getElementById("wiresSvg");
     const termCoords = {};
+
+    function applyBoardZoom(nextZoom, pivotClientX = null, pivotClientY = null) {
+      const clamped = Math.max(0.55, Math.min(1.8, Math.round(nextZoom * 20) / 20));
+      const baseW = boardEl.offsetWidth || 1320;
+      const baseH = boardEl.offsetHeight || 920;
+
+      const wrapRect = boardWrapEl.getBoundingClientRect();
+      const px = pivotClientX !== null ? (pivotClientX - wrapRect.left + boardWrapEl.scrollLeft) : (boardWrapEl.scrollLeft + wrapRect.width / 2);
+      const py = pivotClientY !== null ? (pivotClientY - wrapRect.top + boardWrapEl.scrollTop) : (boardWrapEl.scrollTop + wrapRect.height / 2);
+      const ratio = clamped / (state.zoomLevel || 1);
+
+      state.zoomLevel = clamped;
+      boardStageEl.style.width = Math.round(baseW * clamped) + "px";
+      boardStageEl.style.height = Math.round(baseH * clamped) + "px";
+      boardEl.style.transform = `scale(${clamped})`;
+
+      const readout = document.getElementById("zoomReadout");
+      if (readout) readout.textContent = `Zoom ${Math.round(clamped * 100)}%`;
+
+      boardWrapEl.scrollLeft = Math.max(0, px * ratio - (pivotClientX !== null ? (pivotClientX - wrapRect.left) : wrapRect.width / 2));
+      boardWrapEl.scrollTop = Math.max(0, py * ratio - (pivotClientY !== null ? (pivotClientY - wrapRect.top) : wrapRect.height / 2));
+
+      computeTerminalCoordinates();
+      renderWires();
+    }
+
+    function clientToBoardCoords(clientX, clientY) {
+      const rect = boardEl.getBoundingClientRect();
+      const z = state.zoomLevel || 1;
+      return {
+        x: (clientX - rect.left) / z,
+        y: (clientY - rect.top) / z
+      };
+    }
+
+    function releaseActiveMomentary() {
+      if (!activeMomentaryRelease) return;
+      const fn = activeMomentaryRelease;
+      activeMomentaryRelease = null;
+      fn();
+    }
+
+    window.addEventListener("pointerup", releaseActiveMomentary);
+    window.addEventListener("pointercancel", releaseActiveMomentary);
+    window.addEventListener("blur", releaseActiveMomentary);
 
     function captureSnapshot() {
       return JSON.stringify({
@@ -2060,6 +2565,8 @@
       state.wires = snap.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
       state.selectedCompUid = null;
       state.selectedWireId = null;
+      state.swapCandidateUid = null;
+      state.reattachPreview = null;
       cancelWiring();
       persistAutoSave();
       renderAll();
@@ -2154,6 +2661,36 @@
 
       state.instances.push(inst);
       return inst;
+    }
+
+    function duplicateSelected() {
+      if (!state.selectedCompUid) return;
+      const src = state.instances.find(i => i.uid === state.selectedCompUid);
+      if (!src) return;
+      const spec = COMPONENT_REGISTRY[src.type];
+      const snap = captureSnapshot();
+      const offset = 28;
+      const created = createInstanceOnBoard(
+        src.type,
+        src.x + offset,
+        src.y + offset,
+        src.rotation,
+        getUnitWidth(src),
+        getUnitHeight(src)
+      );
+      if (!created) return;
+      created.pos = src.pos || 1;
+      created.closed = Boolean(src.closed);
+      created.opened = Boolean(src.opened);
+      created.inverted = Boolean(src.inverted);
+      state.selectedCompUid = created.uid;
+      state.selectedWireId = null;
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+      if (spec.requiresDin) {
+        showBannerMessage("⧉ ELEMENTO DUPLICATO SU GUIDA DIN", `Creato <b>${created.label}</b> e agganciato automaticamente sulla barra DIN.`, true);
+      }
     }
 
     function initCatalog() {
@@ -2272,6 +2809,7 @@
     function updateSelectedBoxes() {
       const lbl = document.getElementById("selectedLabel");
       const rotBtn = document.getElementById("rotateBtn");
+      const dupBtn = document.getElementById("duplicateBtn");
       const renBtn = document.getElementById("renameBtn");
       const delBtn = document.getElementById("deleteCompBtn");
       const comp = state.instances.find(i => i.uid === state.selectedCompUid);
@@ -2279,6 +2817,7 @@
       if (!comp) {
         lbl.textContent = "Nessun elemento selezionato";
         rotBtn.disabled = true;
+        dupBtn.disabled = true;
         renBtn.disabled = true;
         delBtn.disabled = true;
       } else {
@@ -2288,6 +2827,7 @@
           : (spec.resizable ? ` • ${getUnitWidth(comp)}px` : "");
         lbl.textContent = `${comp.label || spec.shortLabel}${sizeText} • ${comp.rotation}°`;
         rotBtn.disabled = false;
+        dupBtn.disabled = false;
         renBtn.disabled = Boolean(spec.structural);
         delBtn.disabled = false;
       }
@@ -2297,8 +2837,8 @@
       wireBox.classList.toggle("visible", Boolean(selWire));
       if (selWire) {
         document.getElementById("wireEndpointsLabel").innerHTML =
-          `<b>Filo:</b> ${formatNodeItalian(selWire.from)} → ${formatNodeItalian(selWire.to)}<br>` +
-          `<span class="hint">Trascina i pallini arancioni alle estremità per cambiare morsetto.</span>`;
+          `<b>Filo selezionato:</b> ${formatNodeItalian(selWire.from)} → ${formatNodeItalian(selWire.to)}<br>` +
+          `<span class="hint">Angoli in 1° piano: trascina i pallini arancioni o tasto destro per rimuoverli.</span>`;
       }
     }
 
@@ -2325,6 +2865,7 @@
           (spec.structural ? " structural-unit" : "") +
           (isVertStruct ? " is-vertical" : "") +
           (state.selectedCompUid === inst.uid ? " selected" : "") +
+          (state.swapCandidateUid === inst.uid ? " swap-candidate" : "") +
           (inst.tripped ? " tripped" : "");
         el.id = "comp_" + inst.uid;
         el.style.left = inst.x + "px";
@@ -2357,6 +2898,7 @@
             e.stopPropagation();
             const snap = captureSnapshot();
             state.selectedCompUid = inst.uid;
+            state.selectedWireId = null;
             inst.rotation = (inst.rotation + 90) % 360;
             pushHistory(snap);
             persistAutoSave();
@@ -2413,16 +2955,45 @@
             btn.style.top = ctrl.y + "px";
             btn.textContent = ctrl.label;
             if (ctrl.title) btn.title = ctrl.title;
-            btn.onmousedown = (e) => {
-              e.stopPropagation();
-              const snap = captureSnapshot();
-              if (typeof spec.onControl === "function") {
-                spec.onControl(inst, ctrl.id, { simRunning: state.simRunning });
-              }
-              pushHistory(snap);
-              persistAutoSave();
-              renderAll();
-            };
+
+            if (ctrl.momentary) {
+              btn.onpointerdown = (e) => {
+                e.stopPropagation();
+                releaseActiveMomentary();
+                try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+                if (typeof spec.onPressStart === "function") {
+                  spec.onPressStart(inst, ctrl.id, { simRunning: state.simRunning });
+                }
+                renderAll();
+
+                let released = false;
+                const finishHold = () => {
+                  if (released) return;
+                  released = true;
+                  if (activeMomentaryRelease === finishHold) activeMomentaryRelease = null;
+                  if (typeof spec.onPressEnd === "function") {
+                    spec.onPressEnd(inst, ctrl.id, { simRunning: state.simRunning });
+                  }
+                  persistAutoSave();
+                  renderAll();
+                };
+                activeMomentaryRelease = finishHold;
+                btn.onpointerup = finishHold;
+                btn.onpointercancel = finishHold;
+                btn.onmouseleave = finishHold;
+              };
+            } else {
+              btn.onmousedown = (e) => {
+                e.stopPropagation();
+                const snap = captureSnapshot();
+                if (typeof spec.onControl === "function") {
+                  spec.onControl(inst, ctrl.id, { simRunning: state.simRunning });
+                }
+                pushHistory(snap);
+                persistAutoSave();
+                renderAll();
+              };
+            }
             el.appendChild(btn);
           });
         }
@@ -2443,15 +3014,15 @@
         state.selectedWireId = null;
         updateSelectedBoxes();
 
-        const boardRect = boardEl.getBoundingClientRect();
         const rot = ((inst.rotation % 360) + 360) % 360;
         const origLen = getUnitWidth(inst);
         const origX = inst.x;
         const origY = inst.y;
 
         const onMove = (ev) => {
-          const curX = ev.clientX - boardRect.left;
-          const curY = ev.clientY - boardRect.top;
+          const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+          const curX = pt.x;
+          const curY = pt.y;
 
           if (rot === 0) {
             const fixedX = side === "right" ? origX : origX + origLen * state.compScale;
@@ -2503,15 +3074,15 @@
         state.selectedWireId = null;
         updateSelectedBoxes();
 
-        const boardRect = boardEl.getBoundingClientRect();
         const rot = ((inst.rotation % 360) + 360) % 360;
         const origThick = getUnitHeight(inst);
         const origX = inst.x;
         const origY = inst.y;
 
         const onMove = (ev) => {
-          const curX = ev.clientX - boardRect.left;
-          const curY = ev.clientY - boardRect.top;
+          const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+          const curX = pt.x;
+          const curY = pt.y;
 
           if (rot === 0) {
             const fixedY = side === "bottom" ? origY : origY + origThick * state.compScale;
@@ -2555,18 +3126,53 @@
       };
     }
 
+    function findSwapTargetOnDin(dragInst, centerX, centerY) {
+      const spec = COMPONENT_REGISTRY[dragInst.type];
+      if (!spec.requiresDin) return null;
+      const m = getCompDinMetrics(dragInst);
+
+      let best = null;
+      let bestDist = Infinity;
+
+      for (const other of state.instances) {
+        if (other.uid === dragInst.uid) continue;
+        const otherSpec = COMPONENT_REGISTRY[other.type];
+        if (!otherSpec || !otherSpec.requiresDin || !other.mountedDinUid) continue;
+        const om = getCompDinMetrics(other);
+        if (om.isRotatedVertical !== m.isRotatedVertical) continue;
+
+        const ow = om.baseW * state.compScale;
+        const oh = om.baseH * state.compScale;
+        const ocx = other.x + ow / 2;
+        const ocy = other.y + oh / 2;
+
+        const insideX = Math.abs(centerX - ocx) <= ow * 0.62;
+        const insideY = Math.abs(centerY - ocy) <= oh * 0.62;
+        if (insideX && insideY) {
+          const d = Math.hypot(centerX - ocx, centerY - ocy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = other;
+          }
+        }
+      }
+      return best;
+    }
+
     function enableDragComponent(handle, inst) {
       handle.onmousedown = (e) => {
-        if (state.wiringFrom) return;
+        if (state.wiringFrom || state.spacePanning || e.button === 1) return;
         e.stopPropagation();
         const snap = captureSnapshot();
         state.selectedCompUid = inst.uid;
         state.selectedWireId = null;
+        state.swapCandidateUid = null;
         updateSelectedBoxes();
         document.querySelectorAll(".comp-unit").forEach(c => {
           c.classList.toggle("selected", c.id === "comp_" + inst.uid);
         });
 
+        const z = state.zoomLevel || 1;
         const startX = e.clientX;
         const startY = e.clientY;
         const origX = inst.x;
@@ -2575,18 +3181,51 @@
         const halfW = (spec.width * state.compScale) / 2;
         const halfH = (spec.height * state.compScale) / 2;
 
+        let hoverTargetUid = null;
+        let hoverSince = 0;
+        let didSwap = false;
+
         const onMove = (ev) => {
-          const dx = ev.clientX - startX;
-          const dy = ev.clientY - startY;
+          const dx = (ev.clientX - startX) / z;
+          const dy = (ev.clientY - startY) / z;
           const rawX = Math.max(8, Math.min(boardEl.clientWidth - 45, Math.round((origX + dx) / 10) * 10));
           const rawY = Math.max(8, Math.min(boardEl.clientHeight - 45, Math.round((origY + dy) / 10) * 10));
 
           if (spec.requiresDin) {
-            const snapped = trySnapToDin(inst, rawX + halfW, rawY + halfH, inst.mountedDinUid);
-            if (snapped.ok) {
-              inst.x = snapped.x;
-              inst.y = snapped.y;
-              inst.mountedDinUid = snapped.mountedDinUid;
+            const cx = rawX + halfW;
+            const cy = rawY + halfH;
+            const swapTarget = findSwapTargetOnDin(inst, cx, cy);
+
+            if (swapTarget) {
+              if (hoverTargetUid !== swapTarget.uid) {
+                hoverTargetUid = swapTarget.uid;
+                hoverSince = performance.now();
+              } else if (!didSwap && performance.now() - hoverSince >= 240) {
+                if (swapDinComponents(inst, swapTarget)) {
+                  didSwap = true;
+                  hoverTargetUid = null;
+                  state.swapCandidateUid = null;
+                  renderComponents();
+                  return;
+                }
+              }
+              state.swapCandidateUid = didSwap ? null : swapTarget.uid;
+            } else {
+              hoverTargetUid = null;
+              state.swapCandidateUid = null;
+            }
+
+            document.querySelectorAll(".comp-unit").forEach(c => {
+              c.classList.toggle("swap-candidate", c.id === "comp_" + state.swapCandidateUid);
+            });
+
+            if (!didSwap) {
+              const snapped = trySnapToDin(inst, cx, cy, inst.mountedDinUid);
+              if (snapped.ok) {
+                inst.x = snapped.x;
+                inst.y = snapped.y;
+                inst.mountedDinUid = snapped.mountedDinUid;
+              }
             }
           } else {
             inst.x = rawX;
@@ -2605,8 +3244,25 @@
         const onUp = () => {
           window.removeEventListener("mousemove", onMove);
           window.removeEventListener("mouseup", onUp);
+
+          if (!didSwap && spec.requiresDin) {
+            const el = document.getElementById("comp_" + inst.uid);
+            const curX = el ? parseFloat(el.style.left) : inst.x;
+            const curY = el ? parseFloat(el.style.top) : inst.y;
+            const swapTarget = findSwapTargetOnDin(inst, curX + halfW, curY + halfH);
+            if (swapTarget && swapDinComponents(inst, swapTarget)) {
+              didSwap = true;
+            }
+          }
+
+          state.swapCandidateUid = null;
           pushHistory(snap);
           persistAutoSave();
+          if (didSwap) {
+            renderAll();
+          } else {
+            document.querySelectorAll(".comp-unit").forEach(c => c.classList.remove("swap-candidate"));
+          }
         };
 
         window.addEventListener("mousemove", onMove);
@@ -2616,12 +3272,13 @@
 
     function computeTerminalCoordinates() {
       const rect = boardEl.getBoundingClientRect();
+      const z = state.zoomLevel || 1;
       Object.keys(termCoords).forEach(k => delete termCoords[k]);
       document.querySelectorAll(".term-hit").forEach(dot => {
         const r = dot.getBoundingClientRect();
         termCoords[dot.dataset.termKey] = {
-          x: r.left - rect.left + r.width / 2,
-          y: r.top - rect.top + r.height / 2
+          x: (r.left - rect.left + r.width / 2) / z,
+          y: (r.top - rect.top + r.height / 2) / z
         };
       });
     }
@@ -2669,7 +3326,7 @@
         const p2 = termCoords[toKey];
         const ductCheck = wireUsesDuct(p1, state.waypoints, p2);
         if (!ductCheck.ok) {
-          showBannerMessage("🚧 CAVO VOLANTE NON CONSENTITO", ductCheck.reason, true);
+          showBannerMessage("🚧 PERCORSO IN CANALINA OBBLIGATORIO", ductCheck.reason, true);
           cancelWiring();
           return;
         }
@@ -2709,14 +3366,21 @@
 
     boardEl.onmousemove = (e) => {
       if (!state.wiringFrom) return;
-      const rect = boardEl.getBoundingClientRect();
-      state.pointerPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const rawPt = clientToBoardCoords(e.clientX, e.clientY);
+      state.pointerPos = {
+        x: Math.max(4, Math.min(boardEl.clientWidth - 4, Math.round(rawPt.x))),
+        y: Math.max(4, Math.min(boardEl.clientHeight - 4, Math.round(rawPt.y)))
+      };
       renderWires();
     };
 
     boardEl.onmousedown = (e) => {
-      const rect = boardEl.getBoundingClientRect();
-      const pt = { x: Math.round((e.clientX - rect.left) / 10) * 10, y: Math.round((e.clientY - rect.top) / 10) * 10 };
+      if (state.spacePanning || e.button === 1) return;
+      const bPt = clientToBoardCoords(e.clientX, e.clientY);
+      const pt = {
+        x: Math.max(4, Math.min(boardEl.clientWidth - 4, Math.round(bPt.x))),
+        y: Math.max(4, Math.min(boardEl.clientHeight - 4, Math.round(bPt.y)))
+      };
 
       if (state.wiringFrom) {
         e.stopPropagation();
@@ -2731,6 +3395,34 @@
       document.querySelectorAll(".comp-unit").forEach(c => c.classList.remove("selected"));
       renderWires();
     };
+
+    boardWrapEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      applyBoardZoom((state.zoomLevel || 1) + delta, e.clientX, e.clientY);
+    }, { passive: false });
+
+    boardWrapEl.addEventListener("mousedown", (e) => {
+      if (e.button !== 1 && !state.spacePanning) return;
+      e.preventDefault();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startScrollLeft = boardWrapEl.scrollLeft;
+      const startScrollTop = boardWrapEl.scrollTop;
+      boardWrapEl.style.cursor = "grabbing";
+
+      const onPanMove = (ev) => {
+        boardWrapEl.scrollLeft = startScrollLeft - (ev.clientX - startX);
+        boardWrapEl.scrollTop = startScrollTop - (ev.clientY - startY);
+      };
+      const onPanUp = () => {
+        window.removeEventListener("mousemove", onPanMove);
+        window.removeEventListener("mouseup", onPanUp);
+        boardWrapEl.style.cursor = "";
+      };
+      window.addEventListener("mousemove", onPanMove);
+      window.addEventListener("mouseup", onPanUp);
+    });
 
     function buildSmoothPolyline(points) {
       if (!points.length) return "";
@@ -2752,15 +3444,16 @@
     function startDragWaypoint(wire, wpIndex, e) {
       e.stopPropagation();
       const snap = captureSnapshot();
+      const prevWp = { ...wire.waypoints[wpIndex] };
       state.selectedWireId = wire.id;
       state.selectedCompUid = null;
       updateSelectedBoxes();
 
-      const rect = boardEl.getBoundingClientRect();
       const onMove = (ev) => {
+        const pt = clientToBoardCoords(ev.clientX, ev.clientY);
         wire.waypoints[wpIndex] = {
-          x: Math.max(10, Math.min(boardEl.clientWidth - 10, Math.round((ev.clientX - rect.left) / 10) * 10)),
-          y: Math.max(10, Math.min(boardEl.clientHeight - 10, Math.round((ev.clientY - rect.top) / 10) * 10))
+          x: Math.max(6, Math.min(boardEl.clientWidth - 6, Math.round(pt.x))),
+          y: Math.max(6, Math.min(boardEl.clientHeight - 6, Math.round(pt.y)))
         };
         renderWires();
       };
@@ -2770,7 +3463,10 @@
         const p1 = termCoords[wire.from], p2 = termCoords[wire.to];
         const check = wireUsesDuct(p1, wire.waypoints, p2);
         if (!check.ok) {
-          showBannerMessage("🚧 CAVO FUORI CANALINA", check.reason, true);
+          wire.waypoints[wpIndex] = prevWp;
+          showBannerMessage("🚧 PERCORSO NON VALIDO", check.reason, true);
+          renderWires();
+          return;
         }
         pushHistory(snap);
         persistAutoSave();
@@ -2799,12 +3495,12 @@
       state.selectedCompUid = null;
       updateSelectedBoxes();
 
-      const rect = boardEl.getBoundingClientRect();
       let candidateKey = null;
 
       const onMove = (ev) => {
-        const x = ev.clientX - rect.left;
-        const y = ev.clientY - rect.top;
+        const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+        const x = pt.x;
+        const y = pt.y;
         candidateKey = findNearestTerminalKey(x, y, 26);
 
         document.querySelectorAll(".term-hit").forEach(dot => {
@@ -2832,7 +3528,12 @@
               w.id !== wire.id &&
               ((w.from === candidateKey && w.to === otherEnd) || (w.from === otherEnd && w.to === candidateKey))
             );
-            if (!duplicate) {
+            const nextFrom = endField === "from" ? candidateKey : wire.from;
+            const nextTo = endField === "to" ? candidateKey : wire.to;
+            const ductCheck = wireUsesDuct(termCoords[nextFrom], wire.waypoints, termCoords[nextTo]);
+            if (!ductCheck.ok) {
+              showBannerMessage("🚧 PERCORSO NON VALIDO", ductCheck.reason, true);
+            } else if (!duplicate) {
               wire[endField] = candidateKey;
               pushHistory(snap);
               persistAutoSave();
@@ -2865,7 +3566,14 @@
       }
       const snap = captureSnapshot();
       if (!Array.isArray(wire.waypoints)) wire.waypoints = [];
-      wire.waypoints.splice(bestSeg, 0, clickPt);
+      const nextWaypoints = [...wire.waypoints];
+      nextWaypoints.splice(bestSeg, 0, clickPt);
+      const ductCheck = wireUsesDuct(p1, nextWaypoints, p2);
+      if (!ductCheck.ok) {
+        showBannerMessage("🚧 PUNTO NON VALIDO", ductCheck.reason, true);
+        return;
+      }
+      wire.waypoints = nextWaypoints;
       state.selectedWireId = wire.id;
       pushHistory(snap);
       persistAutoSave();
@@ -2873,8 +3581,34 @@
       renderWires();
     }
 
+    function createWaypointCircle(w, wp, idx, isSelected) {
+      const handle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      handle.setAttribute("cx", wp.x);
+      handle.setAttribute("cy", wp.y);
+      handle.setAttribute("r", isSelected ? "7.5" : "4.2");
+      handle.setAttribute("class", "waypoint-handle" + (isSelected ? " active-wire-wp" : ""));
+      handle.setAttribute("title", "Trascina per spostare l'angolo • Tasto destro per rimuovere l'angolo");
+      handle.onmousedown = (e) => {
+        if (e.button === 2) return;
+        startDragWaypoint(w, idx, e);
+      };
+      handle.oncontextmenu = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const snap = captureSnapshot();
+        w.waypoints.splice(idx, 1);
+        pushHistory(snap);
+        persistAutoSave();
+        renderWires();
+      };
+      return handle;
+    }
+
+    // Disegna prima tutti i cavi e i waypoint non selezionati, poi in cima quelli del cavo selezionato
     function renderWires() {
       wiresSvg.innerHTML = "";
+      const activeHandles = [];
+
       state.wires.forEach(w => {
         let p1 = termCoords[w.from];
         let p2 = termCoords[w.to];
@@ -2936,12 +3670,11 @@
         };
         hit.ondblclick = (e) => {
           e.stopPropagation();
-          const rect = boardEl.getBoundingClientRect();
-          const pt = {
-            x: Math.round((e.clientX - rect.left) / 10) * 10,
-            y: Math.round((e.clientY - rect.top) / 10) * 10
-          };
-          insertWaypointOnWire(w, pt);
+          const bPt = clientToBoardCoords(e.clientX, e.clientY);
+          insertWaypointOnWire(w, {
+            x: Math.max(6, Math.min(boardEl.clientWidth - 6, Math.round(bPt.x))),
+            y: Math.max(6, Math.min(boardEl.clientHeight - 6, Math.round(bPt.y)))
+          });
         };
 
         wiresSvg.appendChild(line);
@@ -2961,26 +3694,12 @@
 
         if (Array.isArray(w.waypoints) && w.waypoints.length > 0) {
           w.waypoints.forEach((wp, idx) => {
-            const handle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            handle.setAttribute("cx", wp.x);
-            handle.setAttribute("cy", wp.y);
-            handle.setAttribute("r", isSel ? "6" : "4.5");
-            handle.setAttribute("class", "waypoint-handle");
-            handle.setAttribute("title", "Trascina per spostare l'angolo • Tasto destro per rimuovere l'angolo");
-            handle.onmousedown = (e) => {
-              if (e.button === 2) return;
-              startDragWaypoint(w, idx, e);
-            };
-            handle.oncontextmenu = (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const snap = captureSnapshot();
-              w.waypoints.splice(idx, 1);
-              pushHistory(snap);
-              persistAutoSave();
-              renderWires();
-            };
-            wiresSvg.appendChild(handle);
+            const handle = createWaypointCircle(w, wp, idx, isSel);
+            if (isSel) {
+              activeHandles.push(handle);
+            } else {
+              wiresSvg.appendChild(handle);
+            }
           });
         }
 
@@ -2992,14 +3711,16 @@
             const endHandle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
             endHandle.setAttribute("cx", ep.pt.x);
             endHandle.setAttribute("cy", ep.pt.y);
-            endHandle.setAttribute("r", "7");
+            endHandle.setAttribute("r", "7.5");
             endHandle.setAttribute("class", "endpoint-handle");
             endHandle.setAttribute("title", ep.title);
             endHandle.onmousedown = (e) => startDragEndpoint(w, ep.endField, e);
-            wiresSvg.appendChild(endHandle);
+            activeHandles.push(endHandle);
           });
         }
       });
+
+      activeHandles.forEach(h => wiresSvg.appendChild(h));
 
       if (state.wiringFrom) {
         const start = termCoords[state.wiringFrom.uid + ":" + state.wiringFrom.port];
@@ -3125,6 +3846,8 @@
         live24vNodes: new Set(),
         burningWires: new Set()
       };
+
+      renderIntentDiagnosticBox();
 
       if (!state.simRunning) {
         liveEl.innerHTML = "Impianto non alimentato. Premi <b>Dai Tensione 230V</b>.";
@@ -3294,7 +4017,7 @@
         const involved = path ? path.map(formatNodeItalian).join(" → ") : shortNodes.map(formatNodeItalian).join(" ↔ ");
         const msg =
           `<b>Percorso in cortocircuito:</b> ${involved}<br>` +
-          `<b>Ragiona così per risolverlo:</b>` +
+          `<b>Come correggere:</b>` +
           `<ol class="fix-steps">${fixSteps.map(s => `<li>${s}</li>`).join("")}</ol>`;
         liveEl.innerHTML = '<span class="badge-err">🔥 CORTOCIRCUITO FASE–NEUTRO</span>';
         faultEl.innerHTML = msg;
@@ -3305,7 +4028,7 @@
         const involved = path ? path.map(formatNodeItalian).join(" → ") : earthNodes.map(formatNodeItalian).join(" ↔ ");
         const msg =
           `<b>Percorso verso terra:</b> ${involved}<br>` +
-          `<b>Ragiona così per risolverlo:</b>` +
+          `<b>Come correggere:</b>` +
           `<ol class="fix-steps">${fixSteps.map(s => `<li>${s}</li>`).join("")}</ol>`;
         liveEl.innerHTML = '<span class="badge-err">⚡ DISPERSIONE FASE–TERRA</span>';
         faultEl.innerHTML = msg;
@@ -3324,7 +4047,7 @@
         hideFaultBanner();
         const names = trippedList.map(t => `<b>${t.label || COMPONENT_REGISTRY[t.type]?.shortLabel}</b>`).join(", ");
         liveEl.innerHTML = '<span class="badge-warn">⚠ PROTEZIONE APERTA</span>';
-        faultEl.innerHTML = `È intervenuto: ${names}. Chiediti che guasto ha causato l'intervento prima di riarmare.`;
+        faultEl.innerHTML = `È intervenuto: ${names}. Verifica la causa del guasto prima di riarmare.`;
       } else {
         hideFaultBanner();
         faultEl.innerHTML = "";
@@ -3355,82 +4078,70 @@
     }
 
     function verifyCircuit() {
+      const insts = state.instances.filter(i => !COMPONENT_REGISTRY[i.type]?.structural);
+      if (!insts.length) {
+        document.getElementById("verifySummary").innerHTML = "Nessun componente presente sul quadro.";
+        document.getElementById("verifyList").innerHTML = "";
+        return;
+      }
+
       const wiredUids = new Set();
       state.wires.forEach(w => {
         wiredUids.add(w.from.split(":")[0]);
         wiredUids.add(w.to.split(":")[0]);
       });
 
-      if (!wiredUids.size) {
-        document.getElementById("verifySummary").innerHTML = "Nessun collegamento presente sul pannello.";
-        document.getElementById("verifyList").innerHTML = "";
-        return;
-      }
-
+      const { intents, clues } = analyzeCircuitIntentAndErrors();
       const checks = [];
+
       const hasAlim = state.instances.some(i => i.type === "alim_230" && wiredUids.has(i.uid));
       checks.push({
         ok: hasAlim,
-        text: "Sorgente Rete 230V presente e collegata",
-        hint: "Da dove arriva l'energia che alimenta comando e potenza?"
+        text: "Rete 230V collegata",
+        hint: "Collega L, N e PE dalla Rete 230V alle protezioni."
       });
 
-      const beacons = state.instances.filter(i => i.type === "beacon_3c" && wiredUids.has(i.uid));
-      if (beacons.length) {
-        const hasPsu24 = state.instances.some(i => i.type === "psu_24v" && wiredUids.has(i.uid));
-        checks.push({
-          ok: hasPsu24,
-          text: "Alimentatore 230V → 24V presente per la Colonnina 3 Colori",
-          hint: "Su quale tensione nominale lavora la colonnina a 3 colori sullo schema?"
-        });
-      }
+      const allComponentsWired = insts.every(i => wiredUids.has(i.uid));
+      const unwiredNames = insts.filter(i => !wiredUids.has(i.uid)).map(i => i.label || COMPONENT_REGISTRY[i.type]?.shortLabel);
+      checks.push({
+        ok: allComponentsWired,
+        text: allComponentsWired
+          ? `Tutte le componenti collegate (${intents[0].title})`
+          : `Ancora da collegare: ${unwiredNames.join(", ")}`,
+        hint: intents[0].stepHint
+      });
 
-      const looseWires = state.wires.filter(w => {
+      const invalidWires = state.wires.filter(w => {
         const p1 = termCoords[w.from], p2 = termCoords[w.to];
         return p1 && p2 && !wireUsesDuct(p1, w.waypoints, p2).ok;
       });
       checks.push({
-        ok: looseWires.length === 0,
-        text: looseWires.length === 0
-          ? "Tutti i cavi passano in canalina"
-          : `${looseWires.length} cavo/i volante/i fuori canalina`,
-        hint: "Quali fili tagliano il pannello senza passare da una canalina?"
+        ok: invalidWires.length === 0,
+        text: invalidWires.length === 0
+          ? "Cavi in canalina e fuori area componenti"
+          : `${invalidWires.length} cavo/i fuori canalina o sopra componente`,
+        hint: "Fai passare il tratto in canalina senza tagliare il corpo di altri componenti."
       });
 
-      const contactors = state.instances.filter(i => i.type === "contactor_230" && wiredUids.has(i.uid));
-      const hasPushNa = state.instances.some(i => i.type === "push_na" && wiredUids.has(i.uid));
-      if (contactors.length && hasPushNa) {
-        contactors.forEach(km => {
-          const has13 = state.wires.some(w => w.from === km.uid + ":13_NO" || w.to === km.uid + ":13_NO");
-          const has14 = state.wires.some(w => w.from === km.uid + ":14_NO" || w.to === km.uid + ":14_NO");
-          const hasA1 = state.wires.some(w => w.from === km.uid + ":A1" || w.to === km.uid + ":A1");
-          checks.push({
-            ok: has13 && has14 && hasA1,
-            text: `${km.label}: ramo autoritenuta (13_NO → 14_NO → A1)`,
-            hint: "Quando rilasci il pulsante NA, quale percorso deve tenere eccitata la bobina A1?"
-          });
-        });
-      }
-
-      state.instances.filter(i => (i.type === "motor_230" || i.type === "socket_230") && wiredUids.has(i.uid)).forEach(dev => {
-        const hasPeWire = state.wires.some(w => w.from === dev.uid + ":PE" || w.to === dev.uid + ":PE");
+      clues.forEach(cl => {
         checks.push({
-          ok: hasPeWire,
-          text: `${dev.label}: conduttore di Terra (PE) collegato`,
-          hint: "In caso di guasto d'isolamento sull'involucro, dove viene scaricata la corrente?"
+          ok: false,
+          text: cl.title,
+          hint: cl.hint
         });
       });
 
       const passed = checks.filter(c => c.ok).length;
       document.getElementById("verifySummary").innerHTML =
-        "Controlli superati: <span class='" + (passed === checks.length ? "badge-ok" : "badge-warn") + "'>" + passed + " / " + checks.length + "</span>";
+        `<div><b>Schema:</b> ${intents[0].title}</div>` +
+        `<div>Controlli superati: <span class='${passed === checks.length ? "badge-ok" : "badge-warn"}'>${passed} / ${checks.length}</span></div>`;
       const list = document.getElementById("verifyList");
       list.innerHTML = "";
       checks.forEach(c => {
         const li = document.createElement("li");
         li.innerHTML =
           `<div><span class='${c.ok ? "badge-ok" : "badge-err"}'>${c.ok ? "✔" : "✘"}</span> ${c.text}</div>` +
-          (!c.ok && c.hint ? `<div class="hint" style="padding-left:16px;">💡 Ragiona: ${c.hint}</div>` : "");
+          (!c.ok && c.hint ? `<div class="hint" style="padding-left:16px;">▸ ${c.hint}</div>` : "");
         list.appendChild(li);
       });
     }
@@ -3499,6 +4210,7 @@
       state.hideRight = !state.hideRight;
       updatePanelVisibility();
     };
+    document.getElementById("miniDuplicateBtn").onclick = duplicateSelected;
     document.getElementById("miniRotateBtn").onclick = rotateSelected;
     document.getElementById("miniDeleteBtn").onclick = () => {
       if (state.selectedWireId) {
@@ -3507,6 +4219,10 @@
         deleteSelected();
       }
     };
+
+    document.getElementById("zoomOutBtn").onclick = () => applyBoardZoom((state.zoomLevel || 1) - 0.1);
+    document.getElementById("zoomResetBtn").onclick = () => applyBoardZoom(1);
+    document.getElementById("zoomInBtn").onclick = () => applyBoardZoom((state.zoomLevel || 1) + 0.1);
 
     document.getElementById("addStarterLayoutBtn").onclick = () => {
       const snap = captureSnapshot();
@@ -3527,10 +4243,9 @@
       createInstanceOnBoard("duct_long", 1290, 70, 90, 380, 40);
       createInstanceOnBoard("duct_long", 1290, 470, 90, 380, 40);
 
-      createInstanceOnBoard("din_bar", 110, 155, 0, 520, 36);
-      createInstanceOnBoard("din_bar", 670, 155, 0, 520, 36);
-      createInstanceOnBoard("din_bar", 110, 455, 0, 520, 36);
-      createInstanceOnBoard("din_bar", 670, 455, 0, 520, 36);
+      createInstanceOnBoard("din_bar", 95, 165, 0, 520, 36);
+      createInstanceOnBoard("din_bar", 665, 165, 0, 560, 36);
+      createInstanceOnBoard("din_bar", 95, 475, 0, 1125, 36);
 
       pushHistory(snap);
       persistAutoSave();
@@ -3541,26 +4256,29 @@
       state.searchQuery = e.target.value;
       initCatalog();
     };
+    document.getElementById("undoBtn").onclick = undoAction;
+    document.getElementById("redoBtn").onclick = redoAction;
+    document.getElementById("rotateBtn").onclick = rotateSelected;
+    document.getElementById("duplicateBtn").onclick = duplicateSelected;
+    document.getElementById("renameBtn").onclick = renameSelected;
+    document.getElementById("deleteCompBtn").onclick = deleteSelected;
     document.getElementById("closeFaultBannerBtn").onclick = hideFaultBanner;
 
     document.getElementById("applyColorToWireBtn").onclick = () => {
-      if (!state.selectedWireId) return;
-      const w = state.wires.find(item => item.id === state.selectedWireId);
-      if (w) {
-        const snap = captureSnapshot();
-        w.color = state.selectedColor;
-        pushHistory(snap);
-        persistAutoSave();
-        renderWires();
-      }
+      const w = state.wires.find(x => x.id === state.selectedWireId);
+      if (!w) return;
+      const snap = captureSnapshot();
+      w.color = state.selectedColor;
+      pushHistory(snap);
+      persistAutoSave();
+      renderWires();
     };
 
     document.getElementById("deleteWireBtn").onclick = () => {
       if (!state.selectedWireId) return;
       const snap = captureSnapshot();
-      state.wires = state.wires.filter(item => item.id !== state.selectedWireId);
+      state.wires = state.wires.filter(x => x.id !== state.selectedWireId);
       state.selectedWireId = null;
-      updateSelectedBoxes();
       pushHistory(snap);
       persistAutoSave();
       renderAll();
@@ -3570,122 +4288,210 @@
       const [w, h] = e.target.value.split("x").map(Number);
       boardEl.style.width = w + "px";
       boardEl.style.height = h + "px";
-      computeTerminalCoordinates();
-      renderWires();
+      applyBoardZoom(state.zoomLevel || 1);
+      persistAutoSave();
     };
 
     document.getElementById("compScaleSelect").onchange = (e) => {
-      state.compScale = Number(e.target.value) || 1;
-      renderComponents();
-      applyTerminalIndicators();
+      const snap = captureSnapshot();
+      state.compScale = parseFloat(e.target.value) || 1;
+      for (const din of getDinBars()) {
+        layoutDinComponents(din.uid);
+      }
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
     };
 
-    function exportJson() {
-      const payload = {
-        app: "TTIM-Lab",
-        mode: "general",
+    document.getElementById("toggleSimBtn").onclick = () => {
+      releaseActiveMomentary();
+      state.simRunning = !state.simRunning;
+      const btn = document.getElementById("toggleSimBtn");
+      if (state.simRunning) {
+        btn.textContent = "■ Togli Tensione";
+        btn.className = "active-sim";
+      } else {
+        btn.textContent = "▶ Dai Tensione 230V";
+        btn.className = "primary";
+        hideFaultBanner();
+      }
+      renderAll();
+    };
+
+    document.getElementById("verifyBtn").onclick = verifyCircuit;
+    document.getElementById("studentName").oninput = (e) => { state.studentName = e.target.value; persistAutoSave(); };
+    document.getElementById("studentClass").oninput = (e) => { state.studentClass = e.target.value; persistAutoSave(); };
+
+    document.getElementById("saveJsonBtn").onclick = () => {
+      const data = {
+        app: "TTIM-Lab-Generale",
+        version: 18,
         savedAt: new Date().toISOString(),
-        student: {
-          name: document.getElementById("studentName").value.trim(),
-          className: document.getElementById("studentClass").value.trim()
-        },
-        instances: state.instances.map(i => ({
-          uid: i.uid, type: i.type, label: i.label, x: i.x, y: i.y,
-          customWidth: i.customWidth || null, customHeight: i.customHeight || null,
-          mountedDinUid: i.mountedDinUid || null,
-          rotation: i.rotation, pos: i.pos || 1, closed: i.closed, opened: i.opened, inverted: i.inverted
-        })),
+        studentName: state.studentName,
+        studentClass: state.studentClass,
+        boardSize: document.getElementById("boardSizeSelect").value,
+        compScale: state.compScale,
+        instances: state.instances,
         wires: state.wires
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const safeName = (payload.student.name || "studente").replace(/\s+/g, "_");
       const a = document.createElement("a");
       a.href = url;
-      a.download = `TTIM_Quadro_${safeName}.json`;
+      a.download = "circuito_ttim_lab.json";
       a.click();
       URL.revokeObjectURL(url);
-    }
+    };
 
-    function importJsonFile(file) {
+    document.getElementById("loadJsonBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const data = JSON.parse(reader.result);
-          if (!Array.isArray(data.instances) || !Array.isArray(data.wires)) throw new Error();
           const snap = captureSnapshot();
-          state.instances = data.instances.map((i, idx) => ({
-            uid: i.uid,
-            type: i.type,
-            label: i.label || buildFriendlyLabel(i.type, idx + 1),
-            x: i.x, y: i.y,
-            customWidth: i.customWidth || null,
-            customHeight: i.customHeight || null,
-            mountedDinUid: i.mountedDinUid || null,
-            rotation: i.rotation || 0,
-            pos: i.pos || 1,
-            closed: typeof i.closed === "boolean" ? i.closed : true,
-            opened: Boolean(i.opened),
-            inverted: Boolean(i.inverted),
-            tripped: false
-          }));
-          state.wires = data.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
+          const parsed = JSON.parse(reader.result);
+          state.studentName = parsed.studentName || "";
+          state.studentClass = parsed.studentClass || "";
+          document.getElementById("studentName").value = state.studentName;
+          document.getElementById("studentClass").value = state.studentClass;
+          if (parsed.boardSize) {
+            document.getElementById("boardSizeSelect").value = parsed.boardSize;
+            const [w, h] = parsed.boardSize.split("x").map(Number);
+            boardEl.style.width = w + "px";
+            boardEl.style.height = h + "px";
+          }
+          if (parsed.compScale) {
+            state.compScale = Number(parsed.compScale) || 1;
+            document.getElementById("compScaleSelect").value = String(state.compScale);
+          }
+          state.instances = Array.isArray(parsed.instances) ? parsed.instances : [];
+          state.wires = Array.isArray(parsed.wires) ? parsed.wires : [];
           state.selectedCompUid = null;
           state.selectedWireId = null;
-          cancelWiring();
-          document.getElementById("studentName").value = (data.student && data.student.name) || "";
-          document.getElementById("studentClass").value = (data.student && data.student.className) || "";
+          state.simRunning = false;
+          document.getElementById("toggleSimBtn").textContent = "▶ Dai Tensione 230V";
+          document.getElementById("toggleSimBtn").className = "primary";
+          hideFaultBanner();
           pushHistory(snap);
           persistAutoSave();
+          applyBoardZoom(state.zoomLevel || 1);
           renderAll();
         } catch (err) {
-          alert("File .JSON non valido.");
+          alert("File JSON non valido.");
         }
       };
       reader.readAsText(file);
-    }
+      e.target.value = "";
+    };
+
+    document.getElementById("resetWiresBtn").onclick = () => {
+      if (!state.wires.length) return;
+      if (!confirm("Vuoi rimuovere tutti i cavi mantenendo componenti, guide DIN e canaline?")) return;
+      const snap = captureSnapshot();
+      state.wires = [];
+      state.selectedWireId = null;
+      cancelWiring();
+      hideFaultBanner();
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    };
+
+    document.getElementById("resetBoardBtn").onclick = () => {
+      if (!confirm("Vuoi svuotare completamente il quadro?")) return;
+      const snap = captureSnapshot();
+      state.instances = [];
+      state.wires = [];
+      state.selectedCompUid = null;
+      state.selectedWireId = null;
+      state.simRunning = false;
+      document.getElementById("toggleSimBtn").textContent = "▶ Dai Tensione 230V";
+      document.getElementById("toggleSimBtn").className = "primary";
+      hideFaultBanner();
+      pushHistory(snap);
+      persistAutoSave();
+      renderAll();
+    };
+
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (e.code === "Space") {
+        state.spacePanning = true;
+        boardWrapEl.style.cursor = "grab";
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redoAction();
+        else undoAction();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        redoAction();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        duplicateSelected();
+        return;
+      }
+      if (e.key === "Escape" && state.wiringFrom) {
+        cancelWiring();
+      } else if ((e.key === "Delete" || e.key === "Backspace") && state.selectedWireId) {
+        document.getElementById("deleteWireBtn").click();
+      } else if ((e.key === "Delete" || e.key === "Backspace") && state.selectedCompUid) {
+        deleteSelected();
+      } else if ((e.key === "r" || e.key === "R") && state.selectedCompUid) {
+        rotateSelected();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") {
+        state.spacePanning = false;
+        boardWrapEl.style.cursor = "";
+      }
+    });
 
     function persistAutoSave() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          studentName: document.getElementById("studentName").value,
-          studentClass: document.getElementById("studentClass").value,
-          instances: state.instances.map(i => ({
-            uid: i.uid, type: i.type, label: i.label, x: i.x, y: i.y,
-            customWidth: i.customWidth || null, customHeight: i.customHeight || null,
-            mountedDinUid: i.mountedDinUid || null,
-            rotation: i.rotation, pos: i.pos || 1, closed: i.closed, opened: i.opened, inverted: i.inverted
-          })),
+          studentName: state.studentName,
+          studentClass: state.studentClass,
+          boardSize: document.getElementById("boardSizeSelect").value,
+          compScale: state.compScale,
+          instances: state.instances,
           wires: state.wires
         }));
       } catch (e) {}
     }
 
-    function loadAutoSave() {
+    function restoreAutoSave() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const data = JSON.parse(raw);
-        if (Array.isArray(data.instances)) {
-          state.instances = data.instances.map((i, idx) => ({
-            uid: i.uid,
-            type: i.type,
-            label: i.label || buildFriendlyLabel(i.type, idx + 1),
-            x: i.x, y: i.y,
-            customWidth: i.customWidth || null,
-            customHeight: i.customHeight || null,
-            mountedDinUid: i.mountedDinUid || null,
-            rotation: i.rotation || 0,
-            pos: i.pos || 1,
-            closed: typeof i.closed === "boolean" ? i.closed : true,
-            opened: Boolean(i.opened),
-            inverted: Boolean(i.inverted),
-            tripped: false
-          }));
+        const parsed = JSON.parse(raw);
+        state.studentName = parsed.studentName || "";
+        state.studentClass = parsed.studentClass || "";
+        document.getElementById("studentName").value = state.studentName;
+        document.getElementById("studentClass").value = state.studentClass;
+        if (parsed.boardSize) {
+          document.getElementById("boardSizeSelect").value = parsed.boardSize;
+          const [w, h] = parsed.boardSize.split("x").map(Number);
+          boardEl.style.width = w + "px";
+          boardEl.style.height = h + "px";
         }
-        if (Array.isArray(data.wires)) state.wires = data.wires.map(w => ({ ...w, waypoints: w.waypoints || [] }));
-        document.getElementById("studentName").value = data.studentName || "";
-        document.getElementById("studentClass").value = data.studentClass || "";
+        if (parsed.compScale) {
+          state.compScale = Number(parsed.compScale) || 1;
+          document.getElementById("compScaleSelect").value = String(state.compScale);
+        }
+        if (Array.isArray(parsed.instances)) state.instances = parsed.instances;
+        if (Array.isArray(parsed.wires)) state.wires = parsed.wires;
       } catch (e) {}
     }
 
@@ -3695,77 +4501,17 @@
       applyTerminalIndicators();
     }
 
-    document.getElementById("undoBtn").onclick = undoAction;
-    document.getElementById("redoBtn").onclick = redoAction;
-    document.getElementById("rotateBtn").onclick = rotateSelected;
-    document.getElementById("renameBtn").onclick = renameSelected;
-    document.getElementById("deleteCompBtn").onclick = deleteSelected;
-
-    window.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
-        e.preventDefault();
-        undoAction();
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
-        e.preventDefault();
-        redoAction();
-        return;
-      }
-      if (e.key === "r" || e.key === "R") rotateSelected();
-      if (e.key === "Escape" && state.wiringFrom) cancelWiring();
-      if ((e.key === "Backspace" || e.key === "Delete") && state.selectedWireId) {
-        const snap = captureSnapshot();
-        state.wires = state.wires.filter(item => item.id !== state.selectedWireId);
-        state.selectedWireId = null;
-        updateSelectedBoxes();
-        pushHistory(snap);
-        persistAutoSave();
-        renderAll();
-      }
-    });
-
-    document.getElementById("toggleSimBtn").onclick = (e) => {
-      state.simRunning = !state.simRunning;
-      e.target.textContent = state.simRunning ? "⏹ Togli Tensione" : "▶ Dai Tensione 230V";
-      e.target.classList.toggle("active-sim", state.simRunning);
-      renderAll();
-    };
-
-    document.getElementById("verifyBtn").onclick = verifyCircuit;
-    document.getElementById("saveJsonBtn").onclick = exportJson;
-    document.getElementById("loadJsonBtn").onclick = () => document.getElementById("fileInput").click();
-    document.getElementById("fileInput").onchange = (e) => {
-      if (e.target.files[0]) importJsonFile(e.target.files[0]);
-      e.target.value = "";
-    };
-
-    document.getElementById("resetBoardBtn").onclick = () => {
-      const snap = captureSnapshot();
-      localStorage.removeItem(STORAGE_KEY);
-      state.instances = [];
-      state.wires = [];
-      state.selectedCompUid = null;
-      state.selectedWireId = null;
-      cancelWiring();
-      pushHistory(snap);
-      renderAll();
-    };
-
-    document.getElementById("studentName").oninput = persistAutoSave;
-    document.getElementById("studentClass").oninput = persistAutoSave;
-    window.onresize = () => { computeTerminalCoordinates(); renderWires(); };
-
     let savedTheme = "dark";
     try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
     applyTheme(savedTheme);
 
     initCatalog();
     initPalette();
-    loadAutoSave();
-    updateUndoRedoButtons();
+    restoreAutoSave();
+    updatePanelVisibility();
+    applyBoardZoom(1);
     renderAll();
+    updateUndoRedoButtons();
   </script>
 </body>
 </html>
